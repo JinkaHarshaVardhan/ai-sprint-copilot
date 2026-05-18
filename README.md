@@ -1,51 +1,322 @@
 # AI Sprint Copilot
 
-## Project Overview
+## Project Type
 
-AI Sprint Copilot is an AI-powered engineering intelligence platform.
+AI Sprint Copilot is an AI-powered engineering intelligence and sprint management assistant.
 
-The system connects project sources like:
+The system connects engineering tools and project sources:
 
-- GitHub
-- Plane
+- GitHub repositories
 - Pull Requests
-- Sprint Tasks
 - Contributors
-- Engineering activity
+- Sprint tasks
+- Plane project management
+- Team activity
 
-and produces:
+The system analyzes engineering activity and later generates:
 
 - Sprint summaries
-- Standup reports
-- Risk detection
+- Standups
+- Risk reports
 - Sprint health analysis
 - ReAct reasoning traces
-- Chat-based project interaction
+- Chat responses
+- Engineering insights
+
+---
+
+# Problem Statement
+
+Software teams usually work across multiple systems.
+
+GitHub stores:
+
+- commits
+- branches
+- pull requests
+- contributors
+- review activity
+
+Plane stores:
+
+- sprint tasks
+- assignees
+- deadlines
+- issue status
+
+Current problem:
+
+Team leads manually check:
+
+GitHub
+
+↓
+
+PR reviews
+
+↓
+
+Tasks
+
+↓
+
+Standups
+
+↓
+
+Sprint reports
+
+This project automates everything.
 
 Example:
 
-User:
+User asks:
 
 ```text
 What is sprint status?
 ```
 
-Output:
+Expected future output:
 
 ```text
 Sprint Health: Moderate
 
 Completed:
 - GitHub integration
-- Backend setup
+- Backend APIs
 
 Delayed:
-- Risk module
+- Risk engine
 
 Risks:
-- PR #12 stale
-- Backend task overdue
+- PR #24 stale
+- Task overdue
+
+Recommendation:
+Prioritize review process
 ```
+
+---
+
+# Project Architecture
+
+GitHub Repository
+(commits + PRs + contributors)
+
+            +
+
+Plane
+(tasks + sprint state)
+
+            ↓
+
+Integration Layer
+
+            ↓
+
+Normalizer Layer
+
+            ↓
+
+Sprint Context Object
+
+            ↓
+
+AI Agents
+
+Summary Agent
+
+Standup Agent
+
+Risk Agent
+
+ReAct Agent
+
+            ↓
+
+LangGraph Workflow
+
+            ↓
+
+Chat API
+
+            ↓
+
+Frontend
+
+---
+
+# Technology Stack
+
+Backend:
+
+- Python
+- FastAPI
+- Pydantic
+
+Integrations:
+
+- GitHub API
+- Plane API
+- FastMCP (future)
+
+AI:
+
+- Claude API
+- LangChain
+- LangGraph
+- ReAct agents
+
+Storage:
+
+Phase 1:
+
+- JSON
+- In-memory
+
+Phase 2:
+
+- SQLite
+
+Phase 3:
+
+- ChromaDB
+
+Frontend:
+
+- React
+
+Testing:
+
+- pytest
+
+Deployment:
+
+- Docker
+- Cloud deployment later
+
+---
+
+# External Sources Used
+
+## GitHub API
+
+Purpose:
+
+Pull engineering activity.
+
+Used for:
+
+- commits
+- pull requests
+- contributors
+
+Python package:
+
+```python
+PyGithub
+```
+
+Environment:
+
+```env
+GITHUB_TOKEN=
+GITHUB_REPO=
+```
+
+Current example:
+
+```env
+GITHUB_REPO=harshavardhaneros/calculator-demo
+```
+
+---
+
+## Plane API
+
+Purpose:
+
+Pull sprint information.
+
+Used for:
+
+- tasks
+- deadlines
+- assignees
+- sprint state
+
+Environment:
+
+```env
+PLANE_API_KEY=
+PLANE_PROJECT_ID=
+```
+
+Not implemented yet.
+
+Planned Sprint:
+
+```text
+Sprint 1 Day 3
+```
+
+---
+
+## Claude API
+
+Purpose:
+
+AI reasoning.
+
+Future modules:
+
+- summary generation
+- standup generation
+- risk analysis
+
+Environment:
+
+```env
+ANTHROPIC_API_KEY=
+```
+
+Not implemented.
+
+Planned:
+
+Sprint 2
+
+---
+
+## LangGraph
+
+Purpose:
+
+Agent orchestration.
+
+Future flow:
+
+User Query
+
+↓
+
+Intent Detection
+
+↓
+
+Tool Call
+
+↓
+
+Reasoning
+
+↓
+
+Answer
+
+Planned:
+
+Sprint 3
 
 ---
 
@@ -57,25 +328,121 @@ Current Sprint:
 Sprint 1
 ```
 
-Current Progress:
+Current Day:
 
 ```text
-Sprint 1 Day 1 COMPLETED
+Day 1 COMPLETE
+```
+
+Status:
+
+GitHub integration working.
+
+---
+
+# Implemented Modules
+
+## FastAPI Backend
+
+File:
+
+```text
+backend/app.py
+```
+
+Working:
+
+```python
+FastAPI()
+```
+
+Endpoint:
+
+```text
+GET /
+```
+
+Returns:
+
+```json
+{
+    "message":
+    "AI Sprint Copilot Running"
+}
 ```
 
 ---
 
-# Completed Work
+## GitHub Integration Layer
 
-## Repository Setup
-
-Project repository:
+Files:
 
 ```text
-ai-sprint-copilot
+integrations/github/github_client.py
+
+backend/services/github_service.py
+
+backend/routes/github_routes.py
 ```
 
-Current structure:
+Implemented:
+
+```python
+get_commits()
+
+get_pull_requests()
+
+get_contributors()
+```
+
+Uses:
+
+```python
+Github(
+    GITHUB_TOKEN
+)
+```
+
+Endpoint:
+
+```text
+GET /github/test
+```
+
+Current output:
+
+```json
+{
+    "commits":[
+        {
+            "message":
+            "Initial calculator project",
+
+            "author":
+            "harshavardhaneros"
+        }
+    ],
+
+    "pull_requests":[],
+
+    "contributors":[
+        {
+            "name":
+            "harshavardhaneros"
+        }
+    ]
+}
+```
+
+GitHub integration verified.
+
+DO NOT REBUILD.
+
+---
+
+# Folder Structure
+
+Current:
 
 ```text
 ai-sprint-copilot/
@@ -109,177 +476,100 @@ tests/
 docs/
 
 README.md
-.gitignore
+```
+
+Future structure:
+
+```text
+backend/
+│
+├── app.py
+├── config.py
+│
+├── models/
+│   └── sprint_context.py
+│
+├── routes/
+│   ├── github_routes.py
+│   ├── plane_routes.py
+│   ├── context_routes.py
+│   └── chat_routes.py
+│
+└── services/
+    ├── github_service.py
+    ├── plane_service.py
+    ├── context_service.py
+    └── merge_service.py
+
+integrations/
+│
+├── github/
+│
+└── plane/
+
+agents/
+│
+├── summary/
+├── standup/
+├── risk/
+└── react/
+
+workflow/
+
+frontend/
+
+memory/
+
+tests/
 ```
 
 ---
 
-## Implemented Features
+# Sprint Roadmap
 
-### FastAPI Backend
+## Sprint 1
 
-Implemented:
+Goal:
 
-```python
-FastAPI app
-```
-
-File:
-
-```text
-backend/app.py
-```
-
-Working endpoint:
-
-```text
-GET /
-```
-
-Returns:
-
-```json
-{
-   "message":"AI Sprint Copilot Running"
-}
-```
+Backend foundation.
 
 ---
 
-### GitHub Integration
+## Sprint 1 Day 1
+
+DONE
 
 Implemented:
 
-```python
-get_commits()
+GitHub integration.
 
-get_pull_requests()
+Completed:
 
-get_contributors()
-```
+- get_commits()
+- get_pull_requests()
+- get_contributors()
 
-Files:
-
-```text
-backend/services/github_service.py
-
-integrations/github/github_client.py
-```
-
-GitHub API connection:
-
-```python
-Github(
-    GITHUB_TOKEN
-)
-```
-
-Current endpoint:
+Endpoint:
 
 ```text
 GET /github/test
 ```
 
-Current output:
+Status:
 
-```json
-{
-    "commits":[
-        {
-            "message":
-            "Initial calculator project",
-
-            "author":
-            "harshavardhaneros"
-        }
-    ],
-
-    "pull_requests":[],
-
-    "contributors":[
-        {
-            "name":
-            "harshavardhaneros"
-        }
-    ]
-}
-```
-
-GitHub integration verified and working.
+Completed.
 
 ---
 
-## Environment Variables
+## Sprint 1 Day 2
 
-Current `.env`
-
-```env
-GITHUB_TOKEN=
-
-GITHUB_REPO=harshavardhaneros/calculator-demo
-```
-
----
-
-# IMPORTANT
-
-Cursor should NOT rebuild completed modules.
-
-DO NOT touch:
-
-```text
-backend/app.py
-
-backend/config.py
-
-backend/routes/github_routes.py
-
-backend/services/github_service.py
-
-integrations/github/github_client.py
-```
-
-Only extend existing implementation.
-
----
-
-# Implementation Plan Starting Now
-
-Current point:
-
-```text
-Sprint 1 Day 2
-```
+TO IMPLEMENT
 
 Goal:
 
-Build unified sprint context layer.
-
----
-
-# Sprint 1 Day 2
-
-## Task
+Unified Sprint Context.
 
 Create:
-
-Unified Sprint Context
-
-Purpose:
-
-Merge GitHub information into one object.
-
-Create folders:
-
-```text
-backend/models/
-
-backend/services/
-
-backend/routes/
-```
-
-Create files:
 
 ```text
 backend/models/sprint_context.py
@@ -289,7 +579,7 @@ backend/services/context_service.py
 backend/routes/context_routes.py
 ```
 
-Expected model:
+Model:
 
 ```python
 SprintContext
@@ -303,37 +593,37 @@ contributors
 tasks
 ```
 
-Expected endpoint:
+Endpoint:
 
 ```text
 GET /context
 ```
 
-Output:
+Expected:
 
 ```json
 {
-   "commits":[],
+    "commits":[],
 
-   "pull_requests":[],
+    "pull_requests":[],
 
-   "contributors":[],
+    "contributors":[],
 
-   "tasks":[]
+    "tasks":[]
 }
 ```
 
-Tasks should be empty for now.
+Tasks empty for now.
 
 No Plane integration yet.
 
 ---
 
-# Sprint 1 Day 3
+## Sprint 1 Day 3
 
 Goal:
 
-Plane integration
+Plane integration.
 
 Create:
 
@@ -351,34 +641,34 @@ Implement:
 get_tasks()
 ```
 
-Pull:
+Return:
 
-- tasks
-- assignees
-- deadlines
-- sprint status
+- task title
+- assignee
+- deadline
+- sprint state
 
-Create endpoint:
+Endpoint:
 
 ```text
 GET /plane/tasks
 ```
 
-Expected:
-
-```json
-{
-   "tasks":[]
-}
-```
-
 ---
 
-# Sprint 1 Day 4
+## Sprint 1 Day 4
 
 Goal:
 
-Normalizer
+Merge Layer.
+
+Create:
+
+```text
+backend/services/merge_service.py
+```
+
+Responsibilities:
 
 Merge:
 
@@ -390,41 +680,19 @@ Plane
 
 Into:
 
-Unified sprint object
-
-Create:
-
-```text
-backend/services/merge_service.py
-```
-
-Responsibilities:
-
-Map:
-
-GitHub commits
-
-↓
-
-Developers
-
-Plane tasks
-
-↓
-
-Sprint items
+Unified Sprint Context
 
 Return:
 
 ```json
 {
-   "developers":[],
+    "developers":[],
 
-   "activity":[],
+    "activity":[],
 
-   "tasks":[],
+    "tasks":[],
 
-   "pull_requests":[]
+    "pull_requests":[]
 }
 ```
 
@@ -434,26 +702,26 @@ Update:
 GET /context
 ```
 
-to use merged data.
+Use merged data.
 
 ---
 
-# Sprint 1 Day 5
+## Sprint 1 Day 5
 
 Goal:
 
-Integration testing
+Integration testing.
 
 Create:
 
 ```text
 tests/integration/
 
-tests/test_context.py
+test_context.py
 
-tests/test_github.py
+test_github.py
 
-tests/test_plane.py
+test_plane.py
 ```
 
 Verify:
@@ -480,107 +748,30 @@ Flow works.
 
 DO NOT IMPLEMENT NOW
 
-Future modules:
+Future AI modules:
 
-## Summary Agent
-
-Folder:
-
-```text
-agents/summary/
-```
-
-Endpoints:
+Summary Agent:
 
 ```text
 POST /summary
 ```
 
-Outputs:
-
-- completed work
-- blockers
-- sprint health
-
----
-
-## Standup Agent
-
-Folder:
-
-```text
-agents/standup/
-```
-
-Endpoint:
+Standup Agent:
 
 ```text
 POST /standup
 ```
 
-Outputs:
-
-Yesterday
-
-Today
-
-Blockers
-
----
-
-## Risk Engine
-
-Folder:
-
-```text
-agents/risk/
-```
-
-Endpoint:
+Risk Engine:
 
 ```text
 POST /risk
 ```
 
-Detect:
-
-- stale PR
-- inactive contributor
-- overdue tasks
-- review bottlenecks
-
----
-
-## ReAct Agent
-
-Folder:
-
-```text
-agents/react/
-```
-
-Endpoint:
+ReAct Agent:
 
 ```text
 POST /react
-```
-
-Flow:
-
-```text
-Thought
-
-↓
-
-Action
-
-↓
-
-Observation
-
-↓
-
-Answer
 ```
 
 ---
@@ -594,17 +785,54 @@ Future work:
 - Chat interface
 - Memory
 - LangGraph
-- Workflow orchestration
+- ReAct workflow
 - Frontend
 - Demo
 
 ---
 
+# Environment Variables
+
+Current:
+
+```env
+GITHUB_TOKEN=
+GITHUB_REPO=
+```
+
+Future:
+
+```env
+GITHUB_TOKEN=
+
+GITHUB_REPO=
+
+PLANE_API_KEY=
+
+PLANE_PROJECT_ID=
+
+ANTHROPIC_API_KEY=
+```
+
+---
+
 # Cursor Instructions
 
-Read current codebase.
+Read current code.
 
-DO NOT overwrite completed GitHub integration.
+DO NOT overwrite:
+
+```text
+backend/app.py
+
+backend/config.py
+
+backend/routes/github_routes.py
+
+backend/services/github_service.py
+
+integrations/github/github_client.py
+```
 
 Continue ONLY from:
 
@@ -612,32 +840,53 @@ Continue ONLY from:
 Sprint 1 Day 2
 ```
 
-Implement in order:
+Implementation order:
 
-1. SprintContext model
+1.
 
-2. Context service
+SprintContext model
 
-3. Context route
+2.
 
-4. GET /context
+Context service
 
-5. Plane integration
+3.
 
-6. Merge layer
+Context route
 
-7. Integration tests
+4.
 
-Keep architecture modular.
+GET /context
+
+5.
+
+Plane integration
+
+6.
+
+Merge service
+
+7.
+
+Integration tests
+
+STOP after Sprint 1.
+
+DO NOT build:
+
+- AI agents
+- LangGraph
+- Chat
+- ReAct
+- Frontend
 
 Use:
 
 - FastAPI
 - Pydantic
-- Service layer pattern
+- Service pattern
 - Integration layer pattern
-
-Avoid implementing AI agents until Sprint 2.
+- Modular architecture
 
 ---
 
@@ -651,9 +900,7 @@ GET /github/test
 
 ---
 
-# Target After Sprint 1
-
-Working flow:
+# Sprint 1 Completion Target
 
 GitHub
 
@@ -663,7 +910,7 @@ Plane
 
 ↓
 
-Merge
+Merge Layer
 
 ↓
 
