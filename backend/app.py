@@ -4,6 +4,8 @@ from backend.routes.github_routes import router as github_router
 from backend.routes.context_routes import router as context_router
 from backend.routes.plane_routes import router as plane_router
 from backend.routes.summary_routes import router as summary_router
+from backend.routes.standup_routes import router as standup_router
+from backend.routes.risk_routes import router as risk_router
 
 app = FastAPI(
     title="AI Sprint Copilot"
@@ -23,6 +25,14 @@ app.include_router(
 
 app.include_router(
     summary_router
+)
+
+app.include_router(
+    standup_router
+)
+
+app.include_router(
+    risk_router
 )
 
 

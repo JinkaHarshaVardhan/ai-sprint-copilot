@@ -837,3 +837,346 @@ FastMCP
 ↓
 
 AI Layer (next)
+
+Read README.md.
+
+Sprint 2 Day 6 is completed and verified.
+
+Implement Sprint 2 Day 7 only.
+
+Goal:
+
+Build Standup Agent.
+
+Create:
+
+agents/
+
+standup/
+
+standup_agent.py
+
+standup_prompt.py
+
+backend/routes/
+
+standup_routes.py
+
+tests/integration/
+
+test_standup.py
+
+Register route in backend/app.py.
+
+Create endpoint:
+
+POST /standup
+
+Use:
+
+build_context()
+
+Input:
+
+commits
+
+contributors
+
+tasks
+
+pull_requests
+
+Output format:
+
+[
+   {
+      "developer":"harshavardhaneros",
+
+      "yesterday":[
+         "Added addition operation"
+      ],
+
+      "today":[
+         "Implement subtraction operation"
+      ],
+
+      "blockers":[]
+   }
+]
+
+Rules:
+
+Yesterday:
+
+Use GitHub commit messages.
+
+Today:
+
+Tasks with state:
+
+In Progress
+
+Todo
+
+Blockers:
+
+empty list initially.
+
+Generate standup per contributor.
+
+Return list.
+
+Use rule-based implementation.
+
+No Claude.
+
+No LangGraph.
+
+No Chat.
+
+No Risk engine.
+
+No ReAct.
+
+Add integration test:
+
+tests/integration/test_standup.py
+
+Verify POST /standup.
+
+Stop after Standup Agent.
+
+# Sprint 2 Day 8 — Risk Engine
+
+Current status:
+
+Sprint 1
+
+✓ GitHub integration
+
+✓ Plane integration
+
+✓ Merge layer
+
+✓ SprintContext
+
+✓ FastMCP
+
+Sprint 2
+
+✓ Day 6 Summary Agent
+
+✓ Day 7 Standup Agent
+
+Current task:
+
+Day 8 Risk Engine
+
+---
+
+## Goal
+
+Detect engineering risks automatically.
+
+Use:
+
+build_context()
+
+Input:
+
+- commits
+- contributors
+- tasks
+- pull_requests
+
+Output:
+
+{
+   "risk_level":"LOW",
+
+   "alerts":[]
+}
+
+---
+
+## Create
+
+agents/
+
+risk/
+
+risk_agent.py
+
+risk_rules.py
+
+backend/routes/
+
+risk_routes.py
+
+tests/integration/
+
+test_risk.py
+
+Register route in:
+
+backend/app.py
+
+Endpoint:
+
+POST /risk
+
+---
+
+## Rule 1
+
+Overdue Tasks
+
+Condition:
+
+deadline exists
+
+deadline < current date
+
+Alert:
+
+{
+   "type":"OVERDUE_TASK",
+
+   "message":
+   "Task overdue",
+
+   "task":
+   "<task title>"
+}
+
+---
+
+## Rule 2
+
+Stale PR
+
+Condition:
+
+PR open
+
+older than 5 days
+
+Alert:
+
+{
+   "type":"STALE_PR",
+
+   "message":
+   "PR inactive",
+
+   "pr":
+   "<title>"
+}
+
+---
+
+## Rule 3
+
+Inactive Contributor
+
+Condition:
+
+Contributor exists
+
+No commits
+
+Alert:
+
+{
+   "type":
+   "INACTIVE_CONTRIBUTOR",
+
+   "developer":
+   "<name>"
+}
+
+---
+
+## Risk Scoring
+
+LOW:
+
+0 alerts
+
+MEDIUM:
+
+1–2 alerts
+
+HIGH:
+
+3 or more alerts
+
+---
+
+## Expected Output
+
+No risks:
+
+{
+   "risk_level":"LOW",
+
+   "alerts":[]
+}
+
+Example:
+
+{
+   "risk_level":"MEDIUM",
+
+   "alerts":[
+      {
+         "type":
+         "OVERDUE_TASK",
+
+         "task":
+         "Fix divide by zero bug"
+      }
+   ]
+}
+
+---
+
+## Testing
+
+Create:
+
+tests/integration/test_risk.py
+
+Verify:
+
+POST /risk
+
+Use:
+
+live GitHub
+
+live Plane
+
+No mocks.
+
+---
+
+## Restrictions
+
+Do NOT implement:
+
+Claude
+
+LLM
+
+LangGraph
+
+ReAct
+
+Chat
+
+Frontend
+
+Memory
+
+Stop after Risk Engine.
