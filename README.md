@@ -1180,3 +1180,310 @@ Frontend
 Memory
 
 Stop after Risk Engine.
+
+# Sprint 2 Day 9 — ReAct + MCP Reasoning
+
+Current status:
+
+Sprint 1
+
+✓ GitHub integration
+
+✓ Plane integration
+
+✓ Merge layer
+
+✓ SprintContext
+
+✓ FastMCP tools
+
+Sprint 2
+
+✓ Day 6 Summary Agent
+
+✓ Day 7 Standup Agent
+
+✓ Day 8 Risk Engine
+
+Current task:
+
+Day 9
+
+ReAct + MCP reasoning engine
+
+---
+
+## Goal
+
+Build an agent that reasons using MCP tools.
+
+Use existing MCP tools:
+
+get_commits()
+
+get_pull_requests()
+
+get_tasks()
+
+get_team_activity()
+
+Do NOT rebuild tools.
+
+Use existing implementation.
+
+No LLM.
+
+Rule-based reasoning only.
+
+---
+
+## Create
+
+agents/
+
+react/
+
+react_agent.py
+
+react_prompt.py
+
+backend/routes/
+
+react_routes.py
+
+tests/integration/
+
+test_react.py
+
+Register route:
+
+backend/app.py
+
+Endpoint:
+
+POST /react
+
+---
+
+## Input
+
+Request:
+
+{
+   "question":
+   "What is sprint status?"
+}
+
+Supported questions:
+
+1.
+
+What is sprint status?
+
+2.
+
+Any risks?
+
+3.
+
+Who worked yesterday?
+
+4.
+
+What tasks remain?
+
+---
+
+## ReAct Flow
+
+Thought
+
+↓
+
+Action
+
+↓
+
+Observation
+
+↓
+
+Answer
+
+Return reasoning trace.
+
+---
+
+## Query Type 1
+
+Question:
+
+What is sprint status?
+
+Action:
+
+get_tasks
+
+get_team_activity
+
+Observation:
+
+Done tasks
+
+In Progress tasks
+
+Todo tasks
+
+Answer example:
+
+Sprint healthy.
+
+1 completed task.
+
+1 task in progress.
+
+4 tasks pending.
+
+---
+
+## Query Type 2
+
+Question:
+
+Any risks?
+
+Action:
+
+Risk engine
+
+Observation:
+
+risk_level
+
+alerts
+
+Answer:
+
+No risks detected.
+
+or
+
+Medium risk due to overdue tasks.
+
+---
+
+## Query Type 3
+
+Question:
+
+Who worked yesterday?
+
+Action:
+
+get_commits
+
+Observation:
+
+contributors
+
+commit messages
+
+Answer:
+
+Developer:
+
+harshavardhaneros
+
+Work:
+
+Added addition operation
+
+Initial calculator project
+
+---
+
+## Query Type 4
+
+Question:
+
+What tasks remain?
+
+Action:
+
+get_tasks
+
+Observation:
+
+Todo tasks
+
+Answer:
+
+Dark theme support
+
+Add calculator history feature
+
+Add multiplication support
+
+Implement addition operation
+
+---
+
+## Output Format
+
+{
+   "trace":[
+
+      {
+         "thought":
+         "Need sprint status"
+      },
+
+      {
+         "action":
+         "get_tasks"
+      },
+
+      {
+         "observation":
+         "1 done, 1 in progress"
+      }
+
+   ],
+
+   "answer":
+   "Sprint healthy"
+}
+
+---
+
+## Testing
+
+Create:
+
+tests/integration/test_react.py
+
+Verify:
+
+POST /react
+
+Use live data.
+
+No mocks.
+
+---
+
+## Restrictions
+
+Do NOT implement:
+
+Claude
+
+LangGraph
+
+Chat API
+
+Frontend
+
+Memory
+
+Stop after ReAct implementation.
