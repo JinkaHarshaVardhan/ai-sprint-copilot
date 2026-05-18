@@ -1,7 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from agents.risk.risk_agent import (
     generate_risk
+)
+
+from agents.risk.llm_risk import (
+    enhance_risk
 )
 
 router = APIRouter(
@@ -10,6 +14,14 @@ router = APIRouter(
 
 
 @router.post("/risk")
-def create_risk():
+def create_risk(
+    mode: str = Query(default="rule")
+):
 
-    return generate_risk()
+    rule_output = generate_risk()
+
+    if mode == "llm":
+
+        return enhance_risk(rule_output)
+
+    return rule_output

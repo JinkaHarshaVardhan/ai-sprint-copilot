@@ -5,6 +5,10 @@ from agents.react.react_agent import (
     run_react
 )
 
+from agents.react.llm_react import (
+    enhance_react
+)
+
 router = APIRouter(
     tags=["ReAct"]
 )
@@ -18,6 +22,8 @@ class ReactRequest(BaseModel):
 @router.post("/react")
 def create_react(request: ReactRequest):
 
-    return run_react(
+    rule_output = run_react(
         request.question
     )
+
+    return enhance_react(rule_output)

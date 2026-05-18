@@ -1,7 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from agents.standup.standup_agent import (
     generate_standup
+)
+
+from agents.standup.llm_standup import (
+    enhance_standup
 )
 
 router = APIRouter(
@@ -10,6 +14,14 @@ router = APIRouter(
 
 
 @router.post("/standup")
-def create_standup():
+def create_standup(
+    mode: str = Query(default="rule")
+):
 
-    return generate_standup()
+    rule_output = generate_standup()
+
+    if mode == "llm":
+
+        return enhance_standup(rule_output)
+
+    return rule_output

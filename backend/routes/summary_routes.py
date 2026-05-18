@@ -1,7 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from agents.summary.summary_agent import (
     generate_summary
+)
+
+from agents.summary.llm_summary import (
+    enhance_summary
 )
 
 router = APIRouter(
@@ -10,6 +14,14 @@ router = APIRouter(
 
 
 @router.post("/summary")
-def create_summary():
+def create_summary(
+    mode: str = Query(default="rule")
+):
 
-    return generate_summary()
+    rule_output = generate_summary()
+
+    if mode == "llm":
+
+        return enhance_summary(rule_output)
+
+    return rule_output

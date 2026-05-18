@@ -1487,3 +1487,650 @@ Frontend
 Memory
 
 Stop after ReAct implementation.
+
+# Sprint 2 Day 10 — Local LLM Integration (Ollama + Qwen)
+
+Current status:
+
+Sprint 1
+
+✓ GitHub integration
+
+✓ Plane integration
+
+✓ Merge layer
+
+✓ SprintContext
+
+✓ FastMCP
+
+Sprint 2
+
+✓ Day 6 Summary Agent
+
+✓ Day 7 Standup Agent
+
+✓ Day 8 Risk Engine
+
+✓ Day 9 ReAct + MCP
+
+Current task:
+
+Day 10
+
+Local LLM integration
+
+Use:
+
+Ollama
+
+Qwen
+
+No Claude.
+
+No paid APIs.
+
+---
+
+## Goal
+
+Add AI-generated narratives.
+
+Keep existing rule engines.
+
+LLM improves:
+
+Summary output
+
+Standup explanation
+
+Risk explanation
+
+ReAct answer refinement
+
+Do NOT remove rule logic.
+
+Existing agents remain source of truth.
+
+LLM only enhances responses.
+
+---
+
+## Install
+
+Install Ollama:
+
+:contentReference[oaicite:0]{index=0}
+
+Pull model:
+
+Small:
+
+```bash
+ollama pull qwen2.5:7b
+```
+
+Recommended:
+
+```bash
+ollama pull qwen3:8b
+```
+
+Optional:
+
+```bash
+ollama pull llama3.1:8b
+```
+
+Start:
+
+```bash
+ollama serve
+```
+
+Verify:
+
+```bash
+ollama list
+```
+
+---
+
+## Environment
+
+Add:
+
+LLM_PROVIDER=ollama
+
+OLLAMA_MODEL=qwen3:8b
+
+OLLAMA_HOST=http://localhost:11434
+
+Store:
+
+.env
+
+Update:
+
+backend/config.py
+
+---
+
+## Create
+
+integrations/
+
+llm/
+
+__init__.py
+
+llm_client.py
+
+agents/
+
+summary/
+
+llm_summary.py
+
+standup/
+
+llm_standup.py
+
+risk/
+
+llm_risk.py
+
+react/
+
+llm_react.py
+
+tests/integration/
+
+test_llm.py
+
+---
+
+## LLM Client
+
+Implement:
+
+generate_response()
+
+Input:
+
+system_prompt
+
+user_prompt
+
+Return:
+
+text
+
+Provider:
+
+ollama
+
+Model:
+
+configurable
+
+Default:
+
+qwen3:8b
+
+Future support:
+
+claude
+
+gemini
+
+openai
+
+Keep abstraction layer.
+
+---
+
+## Summary Upgrade
+
+Existing:
+
+POST /summary
+
+Add:
+
+mode:
+
+rule
+
+llm
+
+Example:
+
+POST /summary?mode=llm
+
+LLM generates:
+
+narrative
+
+recommendations
+
+health explanation
+
+Keep:
+
+completed_work
+
+pending_tasks
+
+blockers
+
+rule output
+
+---
+
+## Standup Upgrade
+
+POST /standup?mode=llm
+
+Generate:
+
+Yesterday narrative
+
+Today narrative
+
+Blocker explanation
+
+Keep structured output.
+
+---
+
+## Risk Upgrade
+
+POST /risk?mode=llm
+
+Generate:
+
+risk explanation
+
+priority
+
+recommendations
+
+Keep:
+
+risk_level
+
+alerts
+
+---
+
+## ReAct Upgrade
+
+POST /react
+
+Keep:
+
+Thought
+
+Action
+
+Observation
+
+Do NOT remove trace.
+
+LLM only improves:
+
+final answer
+
+summary
+
+recommendations
+
+---
+
+## Testing
+
+Create:
+
+tests/integration/test_llm.py
+
+Verify:
+
+summary mode
+
+standup mode
+
+risk mode
+
+react mode
+
+Skip:
+
+if Ollama unavailable.
+
+Use:
+
+local inference only.
+
+No internet APIs.
+
+---
+
+## Restrictions
+
+Do NOT implement:
+
+LangGraph
+
+Chat
+
+Frontend
+
+Memory
+
+Stop after Local LLM integration.
+
+# Sprint 2 Day 10 — Local LLM Integration (Ollama + Qwen)
+
+Current status:
+
+Sprint 1
+
+✓ GitHub integration
+
+✓ Plane integration
+
+✓ Merge layer
+
+✓ SprintContext
+
+✓ FastMCP
+
+Sprint 2
+
+✓ Day 6 Summary Agent
+
+✓ Day 7 Standup Agent
+
+✓ Day 8 Risk Engine
+
+✓ Day 9 ReAct + MCP
+
+Current task:
+
+Day 10
+
+Local LLM Integration
+
+Use:
+
+Ollama
+
+Qwen
+
+No paid APIs
+
+No Claude
+
+---
+
+## Installed Models
+
+qwen3:8b
+
+qwen2.5:7b
+
+gemma4:2b
+
+Default:
+
+qwen3:8b
+
+---
+
+## Goal
+
+Add AI narratives.
+
+Keep existing rule engines.
+
+LLM enhances:
+
+Summary
+
+Standup
+
+Risk explanation
+
+ReAct answer
+
+Do not remove rule outputs.
+
+Rule engines remain source of truth.
+
+---
+
+## Environment
+
+Add:
+
+LLM_PROVIDER=ollama
+
+OLLAMA_MODEL=qwen3:8b
+
+OLLAMA_HOST=http://localhost:11434
+
+Store:
+
+.env
+
+Update:
+
+backend/config.py
+
+---
+
+## Create
+
+integrations/
+
+llm/
+
+__init__.py
+
+llm_client.py
+
+agents/
+
+summary/
+
+llm_summary.py
+
+standup/
+
+llm_standup.py
+
+risk/
+
+llm_risk.py
+
+react/
+
+llm_react.py
+
+tests/integration/
+
+test_llm.py
+
+---
+
+## LLM Client
+
+Implement:
+
+generate_response()
+
+Input:
+
+system_prompt
+
+user_prompt
+
+Return:
+
+text
+
+Provider abstraction:
+
+ollama
+
+future:
+
+claude
+
+gemini
+
+openai
+
+Implement:
+
+ollama only
+
+---
+
+## Summary Upgrade
+
+POST /summary?mode=llm
+
+Keep:
+
+completed_work
+
+pending_tasks
+
+blockers
+
+Add:
+
+narrative
+
+recommendations
+
+health explanation
+
+Example:
+
+{
+   "sprint_health":"GOOD",
+
+   "completed_work":[],
+
+   "recommendations":[
+      "Finish pending work"
+   ],
+
+   "narrative":
+   "Sprint progressing well"
+}
+
+---
+
+## Standup Upgrade
+
+POST /standup?mode=llm
+
+Generate:
+
+Yesterday narrative
+
+Today narrative
+
+Blocker explanation
+
+Keep structured output.
+
+---
+
+## Risk Upgrade
+
+POST /risk?mode=llm
+
+Generate:
+
+risk explanation
+
+priority
+
+recommendations
+
+Keep:
+
+risk_level
+
+alerts
+
+---
+
+## ReAct Upgrade
+
+POST /react
+
+Keep:
+
+Thought
+
+Action
+
+Observation
+
+Trace remains rule-based.
+
+LLM improves:
+
+final answer
+
+recommendations
+
+summary
+
+---
+
+## Testing
+
+Create:
+
+tests/integration/test_llm.py
+
+Verify:
+
+summary mode
+
+standup mode
+
+risk mode
+
+react mode
+
+Skip:
+
+if Ollama unavailable
+
+Use:
+
+local inference only
+
+---
+
+## Restrictions
+
+Do NOT implement:
+
+LangGraph
+
+Chat
+
+Frontend
+
+Memory
+
+Stop after Local LLM integration.

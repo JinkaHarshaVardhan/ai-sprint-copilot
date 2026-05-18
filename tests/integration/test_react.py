@@ -5,6 +5,14 @@ from backend.app import app
 client = TestClient(app)
 
 
+def _rule_answer(data):
+
+    return data.get(
+        "rule_answer",
+        data["answer"]
+    )
+
+
 def test_react_sprint_status_live():
 
     response = client.post(
@@ -30,9 +38,11 @@ def test_react_sprint_status_live():
     assert "get_tasks" in actions
     assert "get_team_activity" in actions
 
-    assert "completed" in data["answer"].lower()
-    assert "in progress" in data["answer"].lower()
-    assert "pending" in data["answer"].lower()
+    rule_text = _rule_answer(data).lower()
+
+    assert "completed" in rule_text
+    assert "in progress" in rule_text
+    assert "pending" in rule_text
 
 
 def test_react_risks_live():
@@ -56,9 +66,11 @@ def test_react_risks_live():
 
     assert "risk_engine" in actions
 
+    rule_text = _rule_answer(data)
+
     assert (
-        "No risks detected" in data["answer"]
-        or "risk" in data["answer"].lower()
+        "No risks detected" in rule_text
+        or "risk" in rule_text.lower()
     )
 
 
@@ -83,9 +95,11 @@ def test_react_who_worked_live():
 
     assert "get_commits" in actions
 
-    assert "harshavardhaneros" in data["answer"]
+    rule_text = _rule_answer(data)
 
-    assert "Added addition operation" in data["answer"]
+    assert "harshavardhaneros" in rule_text
+
+    assert "Added addition operation" in rule_text
 
 
 def test_react_tasks_remain_live():
@@ -109,10 +123,12 @@ def test_react_tasks_remain_live():
 
     assert "get_tasks" in actions
 
-    assert "Dark theme support" in data["answer"]
+    rule_text = _rule_answer(data)
 
-    assert "Add calculator history feature" in data["answer"]
+    assert "Dark theme support" in rule_text
 
-    assert "Add multiplication support" in data["answer"]
+    assert "Add calculator history feature" in rule_text
 
-    assert "Implement addition operation" in data["answer"]
+    assert "Add multiplication support" in rule_text
+
+    assert "Implement addition operation" in rule_text
