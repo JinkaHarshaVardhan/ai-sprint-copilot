@@ -1,352 +1,570 @@
 # AI Sprint Copilot
 
-## Current Status
+## Overview
 
-Project progress:
+AI Sprint Copilot is an AI-powered engineering intelligence and sprint management system.
 
-Sprint 1
+The platform connects engineering activity from:
 
-Completed:
+- GitHub
+- Plane
+- Pull Requests
+- Sprint tasks
+- Contributors
+- Team activity
 
-Day 1:
-✓ GitHub integration
+and later generates:
 
-Day 2:
-✗ FastMCP tool server NOT implemented
-
-Day 3:
-✓ Plane integration
-
-Day 4:
-✓ Unified sprint context
-✓ Merge layer
-
-Day 5:
-✓ Integration tests
-
-Current state:
-
-GitHub
-
-+
-
-Plane
-
-↓
-
-Merge Layer
-
-↓
-
-Sprint Context
-
-↓
-
-GET /context
-
-Working APIs:
-
-GET /
-
-GET /github/test
-
-GET /plane/tasks
-
-GET /context
+- Sprint summaries
+- Standups
+- Risk reports
+- Sprint health
+- ReAct reasoning traces
+- Chat responses
+- Engineering insights
 
 ---
 
-# Existing Integrations
+# Problem Statement
+
+Engineering teams usually track work across multiple systems.
+
+GitHub contains:
+
+- commits
+- branches
+- pull requests
+- contributors
+- reviews
+
+Plane contains:
+
+- tasks
+- sprint states
+- assignees
+- deadlines
+
+Current workflow:
+
+GitHub
+
+↓
+
+PR review
+
+↓
+
+Sprint board
+
+↓
+
+Standup notes
+
+↓
+
+Manual reports
+
+This project automates that process.
+
+Future example:
+
+User:
+
+```text
+What is sprint status?
+```
+
+System:
+
+```text
+Sprint Health: GOOD
+
+Completed:
+- Fix divide by zero bug
+
+In Progress:
+- Implement subtraction operation
+
+Pending:
+- Dark theme support
+
+Risks:
+- PR #12 stale
+```
+
+---
+
+# Architecture
+
+GitHub
+(commits + PRs + contributors)
+
+        +
+
+Plane
+(tasks + sprint state)
+
+        ↓
+
+Integration Layer
+
+        ↓
+
+Merge Layer
+
+        ↓
+
+Sprint Context
+
+        ↓
+
+FastMCP Tool Layer
+
+        ↓
+
+AI Layer
+
+Summary Agent
+
+Standup Agent
+
+Risk Agent
+
+ReAct Agent
+
+        ↓
+
+LangGraph
+
+        ↓
+
+Chat API
+
+        ↓
+
+Frontend
+
+---
+
+# Tech Stack
+
+Backend:
+
+- Python
+- FastAPI
+- Pydantic
+
+Integrations:
+
+- PyGithub
+- Plane REST API
+- FastMCP
+
+AI:
+
+- Claude API (future)
+- LangChain (future)
+- LangGraph (future)
+- ReAct
+
+Storage:
+
+Phase 1:
+
+- JSON
+- Memory
+
+Phase 2:
+
+- SQLite
+
+Phase 3:
+
+- ChromaDB
+
+Frontend:
+
+- React
+
+Testing:
+
+- pytest
+
+Deployment:
+
+- Docker
+- Cloud later
+
+---
+
+# External Sources
 
 ## GitHub
 
-Implemented:
+Purpose:
 
-get_commits()
+Engineering activity source.
 
-get_pull_requests()
+Used for:
 
-get_contributors()
-
-Uses:
-
-PyGithub
+- commits
+- pull requests
+- contributors
 
 Environment:
 
+```env
 GITHUB_TOKEN=
 
 GITHUB_REPO=
+```
 
-Verified using:
+Example:
 
-calculator-demo repository
-
-Current output:
-
-commits
-
-contributors
-
-PRs
+```env
+GITHUB_REPO=harshavardhaneros/calculator-demo
+```
 
 ---
 
 ## Plane
 
-Implemented:
+Purpose:
 
-get_tasks()
+Sprint task source.
 
-Returns:
+Used for:
 
-title
-
-assignee
-
-deadline
-
-sprint_state
+- task title
+- assignee
+- deadline
+- state
 
 Environment:
 
+```env
 PLANE_API_KEY=
 
 PLANE_WORKSPACE_SLUG=
 
 PLANE_PROJECT_ID=
-
-Verified.
-
-Tasks appear inside:
-
-GET /plane/tasks
-
-Merged into:
-
-GET /context
+```
 
 ---
 
-# Existing Structure
+## Claude (future)
 
-backend/
+Environment:
 
-app.py
+```env
+ANTHROPIC_API_KEY=
+```
 
-config.py
+Not implemented yet.
 
-models/
-sprint_context.py
+---
 
-routes/
+# Current Status
 
-github_routes.py
+Current Sprint:
 
-plane_routes.py
+```text
+Sprint 1 COMPLETE
+```
 
-context_routes.py
+Completed:
 
-services/
+✓ GitHub integration
+
+✓ Plane integration
+
+✓ Merge layer
+
+✓ Unified Sprint Context
+
+✓ Integration tests
+
+✓ FastMCP tool server
+
+---
+
+# Implemented APIs
+
+## Root
+
+```text
+GET /
+```
+
+Returns:
+
+```json
+{
+   "message":
+   "AI Sprint Copilot Running"
+}
+```
+
+---
+
+## GitHub
+
+```text
+GET /github/test
+```
+
+Returns:
+
+```json
+{
+   "commits":[],
+
+   "pull_requests":[],
+
+   "contributors":[]
+}
+```
+
+Source:
 
 github_service.py
 
+---
+
+## Plane
+
+```text
+GET /plane/tasks
+```
+
+Returns:
+
+```json
+{
+   "tasks":[]
+}
+```
+
+Source:
+
 plane_service.py
 
-context_service.py
+---
+
+## Context
+
+```text
+GET /context
+```
+
+Returns merged data:
+
+```json
+{
+   "developers":[],
+
+   "activity":[],
+
+   "tasks":[],
+
+   "pull_requests":[]
+}
+```
+
+Source:
 
 merge_service.py
 
-integrations/
-
-github/
-github_client.py
-
-plane/
-plane_client.py
-
-tests/
-
-integration/
-
-test_github.py
-
-test_plane.py
-
-test_context.py
-
 ---
 
-# IMPORTANT
+# FastMCP
 
-DO NOT MODIFY:
+Implemented.
 
-GitHub integration
+Files:
 
-Plane integration
-
-Merge layer
-
-Tests
-
-These modules are already working.
-
----
-
-# NEXT TASK
-
-Continue Sprint 1 Day 2.
-
-Implement FastMCP.
-
-Goal:
-
-Expose internal services as MCP tools.
-
-Create:
-
+```text
 mcp_server/
 
 server.py
 
 tools.py
+```
 
----
+Registered tools:
 
-# Required MCP Tools
+### Tool 1
 
-Tool 1:
+```python
+get_commits()
+```
 
-get_commits
+Returns:
 
-Source:
-
-github_service.get_commits()
-
-Return:
-
+```json
 {
-  "commits":[]
+   "commits":[]
 }
+```
 
 ---
 
-Tool 2:
+### Tool 2
 
-get_pull_requests
+```python
+get_pull_requests()
+```
 
-Source:
+Returns:
 
-github_service.get_pull_requests()
-
-Return:
-
+```json
 {
    "pull_requests":[]
 }
+```
 
 ---
 
-Tool 3:
+### Tool 3
 
-get_tasks
+```python
+get_tasks()
+```
 
-Source:
+Returns:
 
-plane_service.get_tasks()
-
-Return:
-
+```json
 {
    "tasks":[]
 }
+```
 
 ---
 
-Tool 4:
+### Tool 4
 
-get_team_activity
+```python
+get_team_activity()
+```
 
-Use:
+Returns:
 
-merged context
-
-Return:
-
+```json
 {
    "developers":[],
 
    "activity":[]
 }
-}
-
-Developers:
-
-contributors
-
-Activity:
-
-commits
-
-tasks
+```
 
 ---
 
-# Install
+Run MCP:
 
-Use:
+```bash
+python -m mcp_server.server
+```
 
-pip install fastmcp
+Or:
 
-Do NOT use old MCP packages.
-
----
-
-# Verification
-
-After implementation:
-
-Run:
-
-uvicorn backend.app:app --reload
-
-Verify:
-
-MCP tools return JSON.
-
-Test:
-
-get_commits
-
-get_pull_requests
-
-get_tasks
-
-get_team_activity
+```bash
+fastmcp run mcp_server.server:mcp
+```
 
 ---
 
-# After MCP completion
+# Current Folder Structure
 
-Start Sprint 2.
+```text
+ai-sprint-copilot/
 
-Sprint 2 Day 6:
+backend/
+│
+├── app.py
+├── config.py
+│
+├── models/
+│   └── sprint_context.py
+│
+├── routes/
+│   ├── github_routes.py
+│   ├── plane_routes.py
+│   └── context_routes.py
+│
+├── services/
+│   ├── github_service.py
+│   ├── plane_service.py
+│   ├── context_service.py
+│   └── merge_service.py
+│
+integrations/
+│
+├── github/
+│   └── github_client.py
+│
+└── plane/
+    └── plane_client.py
 
-Summary Agent
+mcp_server/
+│
+├── server.py
+└── tools.py
+
+tests/
+│
+└── integration/
+    ├── test_github.py
+    ├── test_plane.py
+    └── test_context.py
+
+agents/
+
+frontend/
+
+workflow/
+
+memory/
+```
+
+---
+
+# Sprint 2 Plan
+
+Sprint 1 complete.
+
+Move to AI layer.
+
+---
+
+## Day 6 — Summary Agent
+
+Goal:
+
+Generate sprint summary.
 
 Create:
 
+```text
 agents/summary/
 
 summary_agent.py
 
 summary_prompt.py
 
-backend/routes/summary_routes.py
+backend/routes/
+
+summary_routes.py
+
+tests/integration/
+
+test_summary.py
+```
 
 Endpoint:
 
+```text
 POST /summary
+```
 
 Input:
 
@@ -354,57 +572,135 @@ build_context()
 
 Output:
 
-completed_work
+```json
+{
+   "sprint_health":"GOOD",
 
-in_progress_tasks
+   "completed_work":[],
 
-pending_tasks
+   "in_progress_tasks":[],
 
-blockers
+   "pending_tasks":[],
 
-sprint_health
+   "blockers":[]
+}
+```
 
-Use rule-based logic first.
+Rules:
 
-No Claude yet.
+Done → completed
+
+In Progress → in progress
+
+Todo → pending
+
+Blockers:
+
+empty initially
+
+Health:
+
+GOOD:
+
+≥1 completed task
+
+MODERATE:
+
+only In Progress
+
+AT_RISK:
+
+all Todo
+
+No Claude.
+
+Rule-based only.
 
 ---
 
-Sprint 2 Day 7:
+## Day 7 — Standup Agent
 
-Standup generator
+Create:
 
+```text
+agents/standup/
+```
+
+Endpoint:
+
+```text
 POST /standup
+```
 
 Generate:
 
-Yesterday
+```text
+Yesterday:
+Added addition operation
 
-Today
+Today:
+Implement subtraction operation
 
-Blockers
+Blockers:
+None
+```
+
+Use:
+
+commits
+
+tasks
+
+contributors
+
+No LLM yet.
 
 ---
 
-Sprint 2 Day 8:
+## Day 8 — Risk Engine
 
-Risk engine
+Create:
+
+```text
+agents/risk/
+```
+
+Endpoint:
+
+```text
+POST /risk
+```
 
 Detect:
 
-stale PR
+- stale PR
+- inactive contributor
+- overdue tasks
+- review bottlenecks
 
-inactive contributor
+Output:
 
-overdue task
+```json
+{
+   "risk":"MEDIUM",
 
-review bottlenecks
+   "alerts":[]
+}
+```
 
 ---
 
-Sprint 2 Day 9:
+## Day 9 — ReAct Layer
 
-ReAct reasoning
+Create:
+
+```text
+agents/react/
+```
+
+Use MCP tools.
+
+Flow:
 
 Thought
 
@@ -420,18 +716,124 @@ Observation
 
 Answer
 
-Use MCP tools.
+Use:
+
+get_commits
+
+get_tasks
+
+get_pull_requests
+
+get_team_activity
+
+No Claude yet.
 
 ---
 
-Sprint 2 Day 10:
+## Day 10
 
 Prompt tuning
 
 Claude integration
 
+Add:
+
+```env
+ANTHROPIC_API_KEY=
+```
+
+Only after rule-based system works.
+
 ---
 
-STOP after MCP implementation.
+# Sprint 3 (Future)
 
-Do not implement AI agents yet.
+Not started.
+
+Modules:
+
+- Chat API
+- Session memory
+- LangGraph orchestration
+- Frontend
+- Demo
+
+---
+
+# Environment Variables
+
+```env
+GITHUB_TOKEN=
+
+GITHUB_REPO=
+
+PLANE_API_KEY=
+
+PLANE_WORKSPACE_SLUG=
+
+PLANE_PROJECT_ID=
+
+ANTHROPIC_API_KEY=
+```
+
+---
+
+# Cursor Instructions
+
+Sprint 1 is COMPLETE.
+
+DO NOT MODIFY:
+
+- GitHub integration
+- Plane integration
+- Merge layer
+- FastMCP
+- Integration tests
+
+Continue from:
+
+```text
+Sprint 2 Day 6
+```
+
+Implement order:
+
+1. Summary Agent
+2. Standup Agent
+3. Risk Engine
+4. ReAct layer
+5. Claude integration
+
+Stop after each sprint milestone.
+
+No frontend yet.
+
+No chat yet.
+
+No LangGraph yet.
+
+---
+
+# Current Verified Flow
+
+GitHub
+
+↓
+
+Plane
+
+↓
+
+Merge Layer
+
+↓
+
+Sprint Context
+
+↓
+
+FastMCP
+
+↓
+
+AI Layer (next)
