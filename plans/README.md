@@ -2579,3 +2579,1593 @@ Dashboard
 Demo flow
 
 Stop after Sprint 3 Day 11.
+
+# Sprint 3 Day 12 — Frontend Chat Interface
+
+Current status:
+
+Sprint 1 ✓ COMPLETE
+
+Sprint 2 ✓ COMPLETE
+
+Sprint 3 Day 11 ✓ COMPLETE
+
+Current task:
+
+Sprint 3 Day 12
+
+Frontend Chat UI
+
+---
+
+## Objective
+
+Current interaction:
+
+Swagger
+
+CLI
+
+POST /chat
+
+Not user friendly.
+
+Build:
+
+Browser UI
+
+↓
+
+Message input
+
+↓
+
+POST /chat
+
+↓
+
+AI response
+
+↓
+
+Trace viewer
+
+---
+
+## Scope
+
+Implement ONLY:
+
+Sprint 3 Day 12
+
+Do NOT implement:
+
+Memory
+
+LangGraph
+
+Dashboard
+
+Demo workflow
+
+Stop after frontend.
+
+---
+
+## Create
+
+frontend/
+
+chat/
+
+index.html
+
+style.css
+
+app.js
+
+Optional:
+
+assets/
+
+logo.png
+
+---
+
+## UI Layout
+
+Header:
+
+AI Sprint Copilot
+
+Status:
+
+Connected
+
+Main area:
+
+Chat history
+
+User message cards
+
+Assistant response cards
+
+Input:
+
+Textbox
+
+Send button
+
+Optional:
+
+Trace panel
+
+Show:
+
+intent
+
+trace
+
+recommendations
+
+---
+
+## Flow
+
+User types:
+
+What is sprint status?
+
+Frontend:
+
+POST
+
+/chat?mode=llm
+
+Backend returns:
+
+summary
+
+LLM narrative
+
+recommendations
+
+trace
+
+Render all.
+
+---
+
+## Supported Queries
+
+Sprint status
+
+Generate standup
+
+Any risks?
+
+What tasks remain?
+
+Who worked yesterday?
+
+Unknown fallback
+
+---
+
+## API Call
+
+Endpoint:
+
+POST /chat
+
+Example:
+
+{
+   "message":
+   "Any risks?"
+}
+
+Use:
+
+mode=llm
+
+URL:
+
+http://127.0.0.1:8000/chat?mode=llm
+
+---
+
+## UI Behavior
+
+Show:
+
+message
+
+response
+
+intent
+
+trace
+
+recommendations
+
+If trace empty:
+
+hide trace panel
+
+If recommendations exist:
+
+render list
+
+If risk:
+
+show alerts
+
+If standup:
+
+show standups
+
+Preserve agent fields.
+
+---
+
+## app.js Responsibilities
+
+Send request
+
+Receive JSON
+
+Render response
+
+Render trace
+
+Render recommendations
+
+No AI logic.
+
+No routing.
+
+No backend changes.
+
+---
+
+## Manual Run
+
+Backend:
+
+uvicorn scripts.backend.app:app --reload
+
+Frontend:
+
+Open:
+
+frontend/chat/index.html
+
+Browser:
+
+Ask:
+
+What is sprint status?
+
+Generate standup
+
+Any risks?
+
+What tasks remain?
+
+---
+
+## Tests
+
+Create:
+
+tests/frontend/
+
+test_ui.md
+
+Verify:
+
+Chat renders
+
+Response visible
+
+Trace visible
+
+Recommendations visible
+
+Risk alerts visible
+
+Standup visible
+
+Fallback visible
+
+---
+
+## Restrictions
+
+Do NOT implement:
+
+Memory
+
+LangGraph
+
+Dashboard
+
+Demo
+
+Stop after Sprint 3 Day 12.
+
+# Sprint 3 Day 13 — Conversation Memory
+
+Status:
+
+Sprint 3 Day 12 ✓ COMPLETE
+
+Current task:
+
+Sprint 3 Day 13
+
+Memory Layer
+
+---
+
+## Objective
+
+Current system is stateless.
+
+Every query is isolated.
+
+Need:
+
+Remember previous messages
+
+Store conversation context
+
+Support follow-up queries
+
+---
+
+## Create
+
+memory/
+
+session_memory.py
+
+memory_manager.py
+
+backend/
+
+routes/
+
+memory_routes.py
+
+tests/
+
+integration/
+
+test_memory.py
+
+scripts/
+
+memory/
+
+run_memory.py
+
+---
+
+## Features
+
+Store:
+
+message
+
+intent
+
+response
+
+timestamp
+
+conversation history
+
+Keep:
+
+Last 10 messages
+
+FIFO removal
+
+---
+
+## Memory API
+
+POST /memory
+
+Input:
+
+{
+   "message":
+   "What is sprint status?"
+}
+
+GET /memory/history
+
+Returns:
+
+[
+   {
+      "message":
+      "What is sprint status?"
+   },
+   {
+      "message":
+      "Any risks?"
+   }
+]
+
+DELETE /memory/clear
+
+Clears session.
+
+---
+
+## Chat Integration
+
+POST /chat
+
+Before:
+
+Only current query
+
+After:
+
+Current query
+
++
+
+Previous memory
+
+Examples:
+
+User:
+
+What is sprint status?
+
+User:
+
+continue
+
+User:
+
+show risks too
+
+System understands.
+
+---
+
+## Verification
+
+Test:
+
+status
+
+follow-up
+
+history
+
+clear memory
+
+overflow >10
+
+Run:
+
+python -m pytest tests/integration/test_memory.py -v
+
+---
+
+## Restrictions
+
+No LangGraph
+
+No dashboard
+
+No demo
+
+Stop after Day 13
+
+# Sprint 3 Day 14 — LangGraph Orchestration
+
+Status:
+
+Sprint 3 Day 13 ✓ COMPLETE
+
+Current task:
+
+Sprint 3 Day 14
+
+LangGraph Workflow Layer
+
+---
+
+## Objective
+
+Current flow:
+
+User
+
+↓
+
+Chat
+
+↓
+
+Intent Router
+
+↓
+
+Summary OR Risk OR Standup OR ReAct
+
+↓
+
+LLM
+
+↓
+
+Response
+
+Agents run independently.
+
+Need orchestration.
+
+New flow:
+
+User
+
+↓
+
+Memory
+
+↓
+
+Intent
+
+↓
+
+LangGraph
+
+↓
+
+Summary
+
+Risk
+
+Standup
+
+ReAct
+
+↓
+
+LLM
+
+↓
+
+Response
+
+---
+
+## Create
+
+workflow/
+
+langgraph/
+
+__init__.py
+
+graph_builder.py
+
+nodes.py
+
+state.py
+
+router.py
+
+scripts/
+
+workflow/
+
+run_graph.py
+
+tests/
+
+integration/
+
+test_langgraph.py
+
+---
+
+## State Model
+
+Create state:
+
+message
+
+intent
+
+history
+
+context
+
+agent_output
+
+trace
+
+response
+
+Example:
+
+{
+   "message":
+   "What is sprint status?",
+
+   "intent":
+   "summary",
+
+   "history":[...],
+
+   "trace":[...]
+}
+
+---
+
+## Nodes
+
+Memory Node
+
+Load history
+
+Intent Node
+
+Detect route
+
+Summary Node
+
+Call summary agent
+
+Standup Node
+
+Call standup
+
+Risk Node
+
+Call risk engine
+
+ReAct Node
+
+Call react
+
+LLM Node
+
+Refine answer
+
+Output Node
+
+Return final result
+
+---
+
+## Router Rules
+
+status
+
+→ summary
+
+standup
+
+→ standup
+
+risk
+
+→ risk
+
+tasks
+
+→ react
+
+activity
+
+→ react
+
+fallback
+
+→ react
+
+---
+
+## Graph Flow
+
+START
+
+↓
+
+Memory
+
+↓
+
+Intent
+
+↓
+
+Agent
+
+↓
+
+LLM
+
+↓
+
+END
+
+Support:
+
+Summary path
+
+Risk path
+
+Standup path
+
+ReAct path
+
+---
+
+## Chat Integration
+
+POST /chat
+
+Before:
+
+direct agent call
+
+After:
+
+LangGraph execution
+
+Chat uses graph.
+
+No direct routing.
+
+---
+
+## CLI
+
+Create:
+
+scripts/workflow/run_graph.py
+
+Example:
+
+python scripts/workflow/run_graph.py
+
+Input:
+
+What is sprint status?
+
+Output:
+
+graph state
+
+trace
+
+response
+
+---
+
+## Tests
+
+Create:
+
+tests/integration/test_langgraph.py
+
+Verify:
+
+summary path
+
+risk path
+
+standup path
+
+react path
+
+memory path
+
+Run:
+
+python -m pytest tests/integration/test_langgraph.py -v
+
+---
+
+## Verification
+
+Open UI:
+
+frontend/chat/index.html
+
+Ask:
+
+What is sprint status?
+
+Any risks?
+
+Generate standup
+
+Who worked yesterday?
+
+Verify:
+
+graph executes
+
+trace exists
+
+memory preserved
+
+LLM works
+
+---
+
+## Restrictions
+
+No dashboard
+
+No demo
+
+Stop after Sprint 3 Day 14
+
+# Sprint 3 Day 15 — Multi-Agent Merge + Final Demo Layer
+
+Status:
+
+Sprint 3 Day 14 ✓ COMPLETE
+
+Current task:
+
+Sprint 3 Day 15
+
+Multi-agent execution
+
+LangChain integration
+
+Final orchestration
+
+Demo preparation
+
+---
+
+## Objective
+
+Current system:
+
+Single intent
+
+↓
+
+Single agent
+
+↓
+
+LLM
+
+Need:
+
+Multiple agents
+
+↓
+
+Parallel execution
+
+↓
+
+Merge
+
+↓
+
+LLM refinement
+
+↓
+
+Unified response
+
+---
+
+## Create
+
+workflow/
+
+merge/
+
+merge_manager.py
+
+parallel_executor.py
+
+response_builder.py
+
+langchain/
+
+__init__.py
+
+prompts.py
+
+chains.py
+
+parsers.py
+
+runnables.py
+
+scripts/
+
+demo/
+
+run_demo.py
+
+tests/
+
+integration/
+
+test_merge.py
+
+test_demo.py
+
+---
+
+## Add LangChain
+
+Use:
+
+PromptTemplate
+
+RunnableSequence
+
+RunnableParallel
+
+StrOutputParser
+
+Do NOT replace LangGraph.
+
+LangGraph stays as orchestrator.
+
+LangChain becomes execution layer.
+
+---
+
+## New Flow
+
+User:
+
+What is sprint status and risks?
+
+↓
+
+Memory
+
+↓
+
+Intent split
+
+summary
+
+risk
+
+↓
+
+Parallel execution
+
+Summary node
+
+Risk node
+
+↓
+
+Merge manager
+
+↓
+
+LangChain prompt
+
+↓
+
+Qwen
+
+↓
+
+Final answer
+
+---
+
+## Supported Multi-Agent Queries
+
+Examples:
+
+What is sprint status and risks?
+
+Generate standup and remaining tasks
+
+Show risks and team activity
+
+Status plus blockers
+
+Summary + standup + risk
+
+Unknown
+
+↓
+
+ReAct fallback
+
+---
+
+## Merge Manager
+
+Responsibilities:
+
+Collect outputs
+
+Merge traces
+
+Merge recommendations
+
+Merge narratives
+
+Return unified state
+
+Example:
+
+{
+   "summary": {...},
+
+   "risk": {...},
+
+   "standup": {...}
+}
+
+↓
+
+Merged response
+
+---
+
+## LangChain Layer
+
+prompts.py
+
+Prompt templates
+
+chains.py
+
+RunnableSequence
+
+runnables.py
+
+Parallel execution
+
+parsers.py
+
+Structured output parser
+
+No direct API logic.
+
+No memory logic.
+
+---
+
+## Chat Integration
+
+POST /chat
+
+Before:
+
+Single path
+
+After:
+
+Multi-path
+
+Example:
+
+status + risks
+
+↓
+
+summary node
+
+risk node
+
+↓
+
+merge
+
+↓
+
+LLM
+
+↓
+
+response
+
+---
+
+## Demo CLI
+
+Create:
+
+scripts/demo/run_demo.py
+
+Examples:
+
+python scripts/demo/run_demo.py
+
+Question:
+
+What is sprint status and risks?
+
+Output:
+
+merged graph
+
+trace
+
+response
+
+---
+
+## Tests
+
+Create:
+
+tests/integration/test_merge.py
+
+tests/integration/test_demo.py
+
+Verify:
+
+summary+risk
+
+summary+standup
+
+risk+react
+
+full merge
+
+fallback
+
+Run:
+
+python -m pytest tests/integration/test_merge.py -v
+
+python -m pytest tests/integration/test_demo.py -v
+
+---
+
+## Demo Verification
+
+Frontend:
+
+frontend/chat/index.html
+
+Ask:
+
+What is sprint status and risks?
+
+Generate standup and remaining tasks
+
+Show blockers and activity
+
+Verify:
+
+parallel execution
+
+merged response
+
+trace
+
+recommendations
+
+memory preserved
+
+LLM output
+
+---
+
+## Final Architecture
+
+GitHub
+
++
+
+Plane
+
+↓
+
+Context
+
+↓
+
+FastMCP
+
+↓
+
+Memory
+
+↓
+
+LangGraph
+
+↓
+
+Parallel agents
+
+↓
+
+LangChain
+
+↓
+
+Qwen
+
+↓
+
+Frontend
+
+---
+
+## Restrictions
+
+Do NOT add:
+
+Dashboard analytics
+
+RAG
+
+Vector DB
+
+Slack bot
+
+Meeting summarizer
+
+Stop after Sprint 3 Day 15.
+
+# Sprint 3 Day 15 — Merge Bug Fix Patch
+
+Status:
+
+Sprint 3 Day 15 ✓ IMPLEMENTED
+
+Current task:
+
+Sprint 3 Day 15 Patch
+
+Fix multi-agent merge routing issues
+
+---
+
+## Objective
+
+Day 15 merge layer works:
+
+✓ LangGraph
+
+✓ LangChain
+
+✓ Parallel execution
+
+✓ Summary + Risk
+
+✓ Summary + Standup
+
+But two merge cases fail.
+
+Need patch only.
+
+Do NOT redesign architecture.
+
+Do NOT touch memory.
+
+Do NOT touch frontend.
+
+Only fix merge routing.
+
+---
+
+# Bug 1
+
+Query:
+
+Generate standup and remaining tasks
+
+Current:
+
+standup
+
++
+
+risk
+
+Observed output:
+
+No risks detected
+
+Expected:
+
+standup
+
++
+
+react(task mode)
+
+Expected result:
+
+Standup output
+
++
+
+Remaining tasks
+
+Example:
+
+Implement addition operation
+
+Dark theme support
+
+etc.
+
+Required mapping:
+
+remaining tasks
+
+pending tasks
+
+tasks remain
+
+remaining work
+
+todo work
+
+↓
+
+react(task mode)
+
+NOT
+
+risk
+
+---
+
+# Bug 2
+
+Query:
+
+Status plus blockers
+
+Current:
+
+risk only
+
+Expected:
+
+summary
+
++
+
+risk
+
+Required mapping:
+
+status
+
+↓
+
+summary
+
+blockers
+
+↓
+
+risk
+
+↓
+
+merge
+
+Expected:
+
+{
+   "intent":"merge",
+
+   "intents":[
+      "summary",
+      "risk"
+   ]
+}
+
+---
+
+## Files To Update
+
+workflow/
+
+merge/
+
+intent_splitter.py
+
+Possible updates:
+
+merge_manager.py
+
+parallel_executor.py
+
+ONLY IF REQUIRED
+
+Do NOT modify:
+
+LangGraph
+
+Memory
+
+Frontend
+
+Qwen integration
+
+Chat UI
+
+---
+
+## Intent Rules
+
+Summary keywords:
+
+status
+
+progress
+
+sprint
+
+health
+
+Standup keywords:
+
+standup
+
+daily update
+
+yesterday work
+
+Risk keywords:
+
+risk
+
+blockers
+
+issues
+
+delays
+
+React-task keywords:
+
+remaining tasks
+
+pending work
+
+todo
+
+tasks remain
+
+remaining work
+
+activity
+
+team activity
+
+---
+
+## Tests
+
+Update:
+
+tests/
+
+integration/
+
+test_merge.py
+
+Add:
+
+test_standup_and_tasks()
+
+Verify:
+
+Generate standup and remaining tasks
+
+Expected:
+
+standup
+
++
+
+react
+
+Add:
+
+test_status_and_blockers()
+
+Verify:
+
+Status plus blockers
+
+Expected:
+
+summary
+
++
+
+risk
+
+Run:
+
+python -m pytest tests/integration/test_merge.py -v
+
+All tests must pass.
+
+---
+
+## Verification
+
+Run:
+
+python scripts/demo/run_demo.py "Generate standup and remaining tasks"
+
+Expected:
+
+{
+   "intents":[
+      "standup",
+      "react"
+   ]
+}
+
+Run:
+
+python scripts/demo/run_demo.py "Status plus blockers"
+
+Expected:
+
+{
+   "intents":[
+      "summary",
+      "risk"
+   ]
+}
+
+Verify:
+
+merged response
+
+parallel=true
+
+agent_count=2
+
+recommendations merged
+
+trace merged
+
+---
+
+## Restrictions
+
+No new features
+
+No RAG
+
+No Vector DB
+
+No dashboard
+
+No Slack
+
+No meeting summarizer
+
+Stop after bug fix.

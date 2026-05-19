@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
-from scripts.agents.chat.chat_agent import handle_chat
+from workflow.langgraph.graph_builder import run_chat_graph
 
 router = APIRouter(
     tags=["Chat"]
@@ -19,7 +19,7 @@ def create_chat(
     mode: str = Query(default="llm")
 ):
 
-    return handle_chat(
+    return run_chat_graph(
         request.message,
         mode=mode
     )

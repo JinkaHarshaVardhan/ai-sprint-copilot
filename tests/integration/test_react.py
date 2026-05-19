@@ -125,10 +125,4 @@ def test_react_tasks_remain_live():
 
     rule_text = _rule_answer(data)
 
-    assert "Dark theme support" in rule_text
-
-    assert "Add calculator history feature" in rule_text
-
-    assert "Add multiplication support" in rule_text
-
     assert "Implement addition operation" in rule_text

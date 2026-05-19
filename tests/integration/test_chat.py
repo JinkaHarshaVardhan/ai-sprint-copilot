@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+import pytest
 from fastapi.testclient import TestClient
 
 from scripts.agents.chat.chat_router import (
@@ -10,8 +11,24 @@ from scripts.agents.chat.chat_router import (
     detect_intent,
 )
 from scripts.backend.app import app
+from scripts.memory.memory_manager import reset_memory_manager
+from workflow.langgraph.graph_builder import reset_graph
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def isolated_memory():
+
+    reset_memory_manager(max_items=10)
+
+    reset_graph()
+
+    yield
+
+    reset_memory_manager(max_items=10)
+
+    reset_graph()
 
 SUMMARY_OUTPUT = {
     "sprint_health": "GOOD",
@@ -84,17 +101,10 @@ def test_detect_intent_routing():
 
 
 @patch(
-    "scripts.agents.chat.chat_agent.enhance_summary",
+    "workflow.langgraph.nodes.generate_summary",
     return_value=SUMMARY_OUTPUT
 )
-@patch(
-    "scripts.agents.chat.chat_agent.generate_summary",
-    return_value=SUMMARY_OUTPUT
-)
-def test_chat_status_query(
-    mock_generate_summary,
-    mock_enhance_summary
-):
+def test_chat_status_query(mock_generate_summary):
 
     response = client.post(
         "/chat",
@@ -118,21 +128,13 @@ def test_chat_status_query(
     assert data["trace"] == []
 
     mock_generate_summary.assert_called_once()
-    mock_enhance_summary.assert_not_called()
 
 
 @patch(
-    "scripts.agents.chat.chat_agent.enhance_risk",
+    "workflow.langgraph.nodes.generate_risk",
     return_value=RISK_OUTPUT
 )
-@patch(
-    "scripts.agents.chat.chat_agent.generate_risk",
-    return_value=RISK_OUTPUT
-)
-def test_chat_risk_query(
-    mock_generate_risk,
-    mock_enhance_risk
-):
+def test_chat_risk_query(mock_generate_risk):
 
     response = client.post(
         "/chat",
@@ -155,19 +157,18 @@ def test_chat_risk_query(
     assert data["recommendations"] == "Continue monitoring."
 
     mock_generate_risk.assert_called_once()
-    mock_enhance_risk.assert_not_called()
 
 
 @patch(
-    "scripts.agents.chat.chat_agent.is_ollama_available",
+    "workflow.langgraph.nodes.is_ollama_available",
     return_value=True
 )
 @patch(
-    "scripts.agents.chat.chat_agent.enhance_standup",
+    "workflow.langgraph.nodes.enhance_standup",
     return_value=STANDUP_OUTPUT
 )
 @patch(
-    "scripts.agents.chat.chat_agent.generate_standup",
+    "workflow.langgraph.nodes.generate_standup",
     return_value=STANDUP_OUTPUT["standups"]
 )
 def test_chat_standup_query(
@@ -198,16 +199,21 @@ def test_chat_standup_query(
 
 
 @patch(
-    "scripts.agents.chat.chat_agent.enhance_react",
+    "workflow.langgraph.nodes.is_ollama_available",
+    return_value=True
+)
+@patch(
+    "workflow.langgraph.nodes.enhance_react",
     return_value=REACT_OUTPUT
 )
 @patch(
-    "scripts.agents.chat.chat_agent.run_react",
+    "workflow.langgraph.nodes.run_react",
     return_value=REACT_OUTPUT
 )
 def test_chat_task_query(
     mock_run_react,
-    mock_enhance_react
+    mock_enhance_react,
+    mock_ollama_available
 ):
 
     response = client.post(
@@ -234,7 +240,11 @@ def test_chat_task_query(
 
 
 @patch(
-    "scripts.agents.chat.chat_agent.enhance_react",
+    "workflow.langgraph.nodes.is_ollama_available",
+    return_value=True
+)
+@patch(
+    "workflow.langgraph.nodes.enhance_react",
     return_value={
         **REACT_OUTPUT,
         "answer": (
@@ -249,7 +259,7 @@ def test_chat_task_query(
     }
 )
 @patch(
-    "scripts.agents.chat.chat_agent.run_react",
+    "workflow.langgraph.nodes.run_react",
     return_value={
         "trace": [
             {
@@ -264,7 +274,8 @@ def test_chat_task_query(
 )
 def test_chat_fallback_query(
     mock_run_react,
-    mock_enhance_react
+    mock_enhance_react,
+    mock_ollama_available
 ):
 
     message = "Tell me about quantum physics"

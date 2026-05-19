@@ -16,9 +16,22 @@ from scripts.agents.summary.summary_agent import generate_summary
 from scripts.integrations.llm.llm_client import is_ollama_available
 
 
-def handle_chat(message, mode="llm"):
+def handle_chat(
+    message,
+    mode="llm",
+    history_context=None
+):
 
     intent = detect_intent(message)
+
+    react_message = message
+
+    if history_context:
+
+        react_message = (
+            f"{history_context}\n\n"
+            f"Current question: {message}"
+        )
 
     if intent == INTENT_SUMMARY:
 
@@ -34,7 +47,7 @@ def handle_chat(message, mode="llm"):
 
     else:
 
-        agent_output = _run_react(message)
+        agent_output = _run_react(react_message)
 
     return format_chat_response(intent, agent_output)
 

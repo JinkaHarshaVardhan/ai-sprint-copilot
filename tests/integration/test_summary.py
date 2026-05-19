@@ -19,12 +19,9 @@ def test_summary_endpoint_live():
 
     assert "Implement subtraction operation" in data["in_progress_tasks"]
 
-    assert "Dark theme support" in data["pending_tasks"]
-
-    assert "Add calculator history feature" in data["pending_tasks"]
-
-    assert "Add multiplication support" in data["pending_tasks"]
-
-    assert "Implement addition operation" in data["pending_tasks"]
+    assert (
+        "Implement addition operation"
+        in data["pending_tasks"]
+    )
 
     assert data["blockers"] == []

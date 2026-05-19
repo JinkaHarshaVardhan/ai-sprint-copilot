@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Sprint Copilot — Chat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-brand">
+        <img
+          class="header-logo"
+          src="../assets/logo.svg"
+          alt=""
+          width="36"
+          height="36"
+        />
+        <div>
+          <h1>AI Sprint Copilot</h1>
+          <p class="header-subtitle">Sprint intelligence chat</p>
+        </div>
+      </div>
+      <div class="header-status">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-label">Checking…</span>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="chat-panel">
+        <div class="chat-history" id="chat-history" aria-live="polite">
+          <div class="welcome-card" id="welcome-card">
+            <h2>Ask about your sprint</h2>
+            <p>Try one of these prompts:</p>
+            <ul class="prompt-suggestions">
+              <li><button type="button" class="prompt-chip" data-prompt="What is sprint status?">What is sprint status?</button></li>
+              <li><button type="button" class="prompt-chip" data-prompt="Generate standup">Generate standup</button></li>
+              <li><button type="button" class="prompt-chip" data-prompt="Any risks?">Any risks?</button></li>
+              <li><button type="button" class="prompt-chip" data-prompt="What tasks remain?">What tasks remain?</button></li>
+              <li><button type="button" class="prompt-chip" data-prompt="Who worked yesterday?">Who worked yesterday?</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <form class="chat-input-form" id="chat-form">
+          <label class="sr-only" for="message-input">Message</label>
+          <textarea
+            id="message-input"
+            rows="2"
+            placeholder="Ask about sprint status, standup, risks, tasks…"
+            autocomplete="off"
+          ></textarea>
+          <button type="submit" id="send-btn" class="send-btn">
+            <span class="send-label">Send</span>
+            <span class="send-spinner" hidden aria-hidden="true"></span>
+          </button>
+        </form>
+      </section>
+
+      <aside class="side-panel">
+        <section class="panel-block" id="trace-panel" hidden>
+          <h3>Trace</h3>
+          <div id="trace-content" class="panel-content"></div>
+        </section>
+
+        <section class="panel-block" id="recommendations-panel" hidden>
+          <h3>Recommendations</h3>
+          <div id="recommendations-content" class="panel-content"></div>
+        </section>
+
+        <section class="panel-block" id="alerts-panel" hidden>
+          <h3>Risk alerts</h3>
+          <div id="alerts-content" class="panel-content"></div>
+        </section>
+
+        <section class="panel-block" id="standups-panel" hidden>
+          <h3>Standups</h3>
+          <div id="standups-content" class="panel-content"></div>
+        </section>
+
+        <p class="panel-empty" id="panel-empty">Side panels update after each response.</p>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

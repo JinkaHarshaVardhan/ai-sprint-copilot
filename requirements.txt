@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-dotenv
+requests
+PyGithub
+pydantic
+pytest
+fastmcp
+langgraph==0.2.76
+langchain-core==0.2.43
