@@ -2134,3 +2134,448 @@ Frontend
 Memory
 
 Stop after Local LLM integration.
+
+# Sprint 3 Day 11 — AI Chat Backend
+
+Project status:
+
+Sprint 1 ✓ COMPLETE
+
+- GitHub integration
+- Plane integration
+- Unified context
+- FastMCP
+- Integration tests
+
+Sprint 2 ✓ COMPLETE
+
+- Summary Agent
+- Standup Agent
+- Risk Engine
+- ReAct + MCP
+- Ollama + Qwen
+- LLM verification
+
+Current task:
+
+Sprint 3 Day 11
+
+AI Chat Backend
+
+---
+
+## Objective
+
+Current system requires users to manually call:
+
+GET /github/test
+
+GET /plane/tasks
+
+GET /context
+
+POST /summary
+
+POST /standup
+
+POST /risk
+
+POST /react
+
+We now create one conversational endpoint:
+
+POST /chat
+
+User asks:
+
+"What is sprint status?"
+
+System decides:
+
+summary
+
+standup
+
+risk
+
+react
+
+Then returns response.
+
+---
+
+## Scope
+
+Implement ONLY:
+
+Sprint 3 Day 11
+
+Do NOT implement:
+
+Frontend
+
+Memory
+
+LangGraph
+
+Demo preparation
+
+Stop after chat backend.
+
+---
+
+## Folder Structure
+
+Create:
+
+agents/
+
+chat/
+
+__init__.py
+
+chat_agent.py
+
+chat_router.py
+
+backend/
+
+routes/
+
+chat_routes.py
+
+tests/
+
+integration/
+
+test_chat.py
+
+scripts/
+
+chat/
+
+run_chat.py
+
+---
+
+## Endpoint
+
+POST /chat
+
+Input:
+
+{
+   "message":
+   "What is sprint status?"
+}
+
+---
+
+## Intent Routing
+
+### Summary
+
+Examples:
+
+What is sprint status?
+
+Show sprint progress
+
+How is sprint going?
+
+Route:
+
+summary agent
+
+Use:
+
+mode=llm
+
+---
+
+### Standup
+
+Examples:
+
+Generate standup
+
+Daily update
+
+What did team do yesterday?
+
+Route:
+
+standup agent
+
+Use:
+
+mode=llm
+
+---
+
+### Risk
+
+Examples:
+
+Any risks?
+
+Show blockers
+
+Sprint issues
+
+Route:
+
+risk engine
+
+Use:
+
+mode=llm
+
+---
+
+### Tasks
+
+Examples:
+
+What tasks remain?
+
+Pending work?
+
+Remaining tasks?
+
+Route:
+
+react agent
+
+---
+
+### Activity
+
+Examples:
+
+Who worked yesterday?
+
+Developer activity
+
+Route:
+
+react agent
+
+---
+
+### Fallback
+
+Unknown questions
+
+Route:
+
+react agent
+
+---
+
+## Output Format
+
+Input:
+
+{
+   "message":
+   "What is sprint status?"
+}
+
+Output:
+
+{
+   "intent":
+   "summary",
+
+   "response":
+   "Sprint healthy",
+
+   "trace":[]
+}
+
+Risk example:
+
+{
+   "intent":
+   "risk",
+
+   "response":
+   "Low risk sprint",
+
+   "trace":[]
+}
+
+---
+
+## Chat Router Responsibilities
+
+chat_router.py
+
+Detect intent
+
+Return:
+
+summary
+
+standup
+
+risk
+
+react
+
+No business logic.
+
+Only routing.
+
+---
+
+## Chat Agent Responsibilities
+
+chat_agent.py
+
+Execute selected agent
+
+Reuse:
+
+summary
+
+standup
+
+risk
+
+react
+
+Do NOT duplicate logic.
+
+Call existing modules.
+
+Keep:
+
+trace
+
+recommendations
+
+rule outputs
+
+LLM narratives
+
+---
+
+## API Route
+
+backend/routes/chat_routes.py
+
+Create:
+
+POST /chat
+
+Register:
+
+backend/app.py
+
+---
+
+## Tests
+
+Create:
+
+tests/integration/test_chat.py
+
+Verify:
+
+Sprint status query
+
+Risk query
+
+Standup query
+
+Remaining tasks query
+
+Unknown fallback query
+
+Run:
+
+python -m pytest tests/integration/test_chat.py -v
+
+---
+
+## Manual Run
+
+Start backend:
+
+uvicorn backend.app:app --reload
+
+Open:
+
+http://127.0.0.1:8000/docs
+
+Test:
+
+POST /chat
+
+Example:
+
+{
+   "message":
+   "What is sprint status?"
+}
+
+Example:
+
+{
+   "message":
+   "Any risks?"
+}
+
+Example:
+
+{
+   "message":
+   "Generate standup"
+}
+
+Example:
+
+{
+   "message":
+   "What tasks remain?"
+}
+
+---
+
+## Add helper script
+
+scripts/chat/run_chat.py
+
+Purpose:
+
+Manual testing
+
+Example:
+
+python scripts/chat/run_chat.py
+
+Should send:
+
+POST /chat
+
+Print response.
+
+---
+
+## Restrictions
+
+Do NOT implement:
+
+Frontend
+
+Memory
+
+LangGraph
+
+Dashboard
+
+Demo flow
+
+Stop after Sprint 3 Day 11.

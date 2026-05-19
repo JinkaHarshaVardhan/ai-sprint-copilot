@@ -2,12 +2,12 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from backend.app import app
+from scripts.backend.app import app
 
 client = TestClient(app)
 
 
-@patch("backend.routes.plane_routes.get_tasks")
+@patch("scripts.backend.routes.plane_routes.get_tasks")
 def test_plane_tasks_endpoint(mock_get_tasks):
 
     mock_get_tasks.return_value = [

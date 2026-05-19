@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app import app
-from integrations.llm.llm_client import (
+from scripts.backend.app import app
+from scripts.integrations.llm.llm_client import (
     is_ollama_available
 )
 

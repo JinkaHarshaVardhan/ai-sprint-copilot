@@ -69,7 +69,7 @@ pip install "fastapi>=0.100" "uvicorn[standard]>=0.23" python-dotenv requests Py
 
 ## 3. Environment variables (`.env`)
 
-Create a file named `.env` in the **repository root** (same folder as `backend/`). The app loads it via `python-dotenv` in `backend/config.py`.
+Create a file named `.env` in the **repository root** (same folder as `scripts/`). The app loads it via `python-dotenv` in `scripts/backend/config.py`.
 
 ### Required for real GitHub + Plane calls
 
@@ -163,7 +163,7 @@ curl http://localhost:11434/api/tags
 From repo root, with `venv` activated:
 
 ```bash
-uvicorn backend.app:app --reload
+uvicorn scripts.backend.app:app --reload
 ```
 
 Open **Swagger UI**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
@@ -181,7 +181,7 @@ GET http://127.0.0.1:8000/
 The MCP process uses **stdio** transport. Run it in a **separate terminal** from `uvicorn` (both may import backend code; the MCP server does not replace the HTTP API).
 
 ```bash
-python -m mcp_server.server
+python -m scripts.mcp_server.server
 ```
 
 You should see startup output mentioning **FastMCP**, **AI Sprint Copilot**, and `transport=stdio`.
@@ -189,7 +189,7 @@ You should see startup output mentioning **FastMCP**, **AI Sprint Copilot**, and
 **Inspect tools (CLI)**
 
 ```bash
-fastmcp inspect mcp_server/server.py
+fastmcp inspect scripts/mcp_server/server.py
 ```
 
 Expected tool names include: `get_commits`, `get_pull_requests`, `get_tasks`, `get_team_activity`.
@@ -197,7 +197,7 @@ Expected tool names include: `get_commits`, `get_pull_requests`, `get_tasks`, `g
 **Quick Python check**
 
 ```bash
-python -c "from mcp_server.tools import tool_get_tasks; print(tool_get_tasks())"
+python -c "from scripts.mcp_server.tools import tool_get_tasks; print(tool_get_tasks())"
 ```
 
 ### Wire MCP into Cursor (example)
@@ -209,7 +209,7 @@ In Cursor, add an MCP server that runs the module above. Point **`cwd`** at this
   "mcpServers": {
     "ai-sprint-copilot": {
       "command": "python",
-      "args": ["-m", "mcp_server.server"],
+      "args": ["-m", "scripts.mcp_server.server"],
       "cwd": "/absolute/path/to/ai-sprint-copilot"
     }
   }
@@ -276,8 +276,8 @@ python -m pytest tests/integration -v
 
 1. Activate `venv` and `cd` to repo root.
 2. Ensure `.env` is complete (Plane + GitHub at minimum).
-3. Terminal A: `uvicorn backend.app:app --reload`
-4. Terminal B (optional): `python -m mcp_server.server` or attach via Cursor MCP config.
+3. Terminal A: `uvicorn scripts.backend.app:app --reload`
+4. Terminal B (optional): `python -m scripts.mcp_server.server` or attach via Cursor MCP config.
 5. If using LLM: `ollama serve` and a pulled model matching `OLLAMA_MODEL`.
 6. Open `/docs` and hit the verification table in [section 9](#9-verify-endpoints-one-by-one).
 
@@ -304,15 +304,20 @@ git push origin sprint2-complete
 
 | Area | Location |
 |------|----------|
-| FastAPI app | `backend/app.py` |
-| Config / env | `backend/config.py` |
-| Plane client | `integrations/plane/plane_client.py` |
-| GitHub client | `integrations/github/github_client.py` |
-| MCP entry | `mcp_server/server.py`, `mcp_server/tools.py` |
-| Agents | `agents/` |
+| FastAPI app | `scripts/backend/app.py` |
+| Config / env | `scripts/backend/config.py` |
+| Plane client | `scripts/integrations/plane/plane_client.py` |
+| GitHub client | `scripts/integrations/github/github_client.py` |
+| MCP entry | `scripts/mcp_server/server.py`, `scripts/mcp_server/tools.py` |
+| Agents | `scripts/agents/` |
+| Frontend (placeholder) | `scripts/frontend/` |
+| Session memory (placeholder) | `scripts/memory/` |
+| Application code | `scripts/` |
 | Integration tests | `tests/integration/` |
 | Sprint plans / deeper notes | `plans/README.md` |
 
 ---
 
 Sprint coverage in this repo includes GitHub, Plane, unified context, FastMCP tools, summary / standup / risk agents, ReAct + MCP, and optional local LLM via Ollama.
+
+

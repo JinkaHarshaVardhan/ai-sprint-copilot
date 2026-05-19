@@ -2,14 +2,14 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from backend.app import app
+from scripts.backend.app import app
 
 client = TestClient(app)
 
 
-@patch("backend.routes.github_routes.get_commits")
-@patch("backend.routes.github_routes.get_pull_requests")
-@patch("backend.routes.github_routes.get_contributors")
+@patch("scripts.backend.routes.github_routes.get_commits")
+@patch("scripts.backend.routes.github_routes.get_pull_requests")
+@patch("scripts.backend.routes.github_routes.get_contributors")
 def test_github_test_endpoint(
     mock_contributors,
     mock_pull_requests,

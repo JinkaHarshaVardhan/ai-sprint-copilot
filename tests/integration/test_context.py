@@ -2,15 +2,15 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from backend.app import app
+from scripts.backend.app import app
 
 client = TestClient(app)
 
 
-@patch("backend.services.merge_service.get_tasks")
-@patch("backend.services.merge_service.get_contributors")
-@patch("backend.services.merge_service.get_pull_requests")
-@patch("backend.services.merge_service.get_commits")
+@patch("scripts.backend.services.merge_service.get_tasks")
+@patch("scripts.backend.services.merge_service.get_contributors")
+@patch("scripts.backend.services.merge_service.get_pull_requests")
+@patch("scripts.backend.services.merge_service.get_commits")
 def test_context_merge_flow(
     mock_commits,
     mock_pull_requests,
