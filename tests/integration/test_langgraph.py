@@ -90,15 +90,15 @@ def isolated_session():
 
 
 @patch(
-    "workflow.langgraph.nodes.enhance_summary",
+    "a2a.agents.handlers.enhance_summary",
     return_value=SUMMARY_LLM
 )
 @patch(
-    "workflow.langgraph.nodes.generate_summary",
+    "a2a.agents.handlers.generate_summary",
     return_value=SUMMARY_RULE
 )
 @patch(
-    "workflow.langgraph.nodes.is_ollama_available",
+    "a2a.agents.handlers.is_ollama_available",
     return_value=True
 )
 def test_summary_path(
@@ -123,15 +123,15 @@ def test_summary_path(
 
 
 @patch(
-    "workflow.langgraph.nodes.enhance_risk",
+    "a2a.agents.handlers.enhance_risk",
     return_value=RISK_LLM
 )
 @patch(
-    "workflow.langgraph.nodes.generate_risk",
+    "a2a.agents.handlers.generate_risk",
     return_value=RISK_RULE
 )
 @patch(
-    "workflow.langgraph.nodes.is_ollama_available",
+    "a2a.agents.handlers.is_ollama_available",
     return_value=True
 )
 def test_risk_path(
@@ -155,15 +155,15 @@ def test_risk_path(
 
 
 @patch(
-    "workflow.langgraph.nodes.enhance_standup",
+    "a2a.agents.handlers.enhance_standup",
     return_value=STANDUP_LLM
 )
 @patch(
-    "workflow.langgraph.nodes.generate_standup",
+    "a2a.agents.handlers.generate_standup",
     return_value=STANDUP_RULE
 )
 @patch(
-    "workflow.langgraph.nodes.is_ollama_available",
+    "a2a.agents.handlers.is_ollama_available",
     return_value=True
 )
 def test_standup_path(
@@ -186,15 +186,15 @@ def test_standup_path(
 
 
 @patch(
-    "workflow.langgraph.nodes.enhance_react",
+    "a2a.agents.handlers.enhance_react",
     return_value=REACT_LLM
 )
 @patch(
-    "workflow.langgraph.nodes.run_react",
+    "a2a.agents.handlers.run_react",
     return_value=REACT_RULE
 )
 @patch(
-    "workflow.langgraph.nodes.is_ollama_available",
+    "a2a.agents.handlers.is_ollama_available",
     return_value=True
 )
 def test_react_path(
@@ -218,15 +218,15 @@ def test_react_path(
 
 
 @patch(
-    "workflow.langgraph.nodes.enhance_summary",
+    "a2a.agents.handlers.enhance_summary",
     return_value=SUMMARY_LLM
 )
 @patch(
-    "workflow.langgraph.nodes.generate_summary",
+    "a2a.agents.handlers.generate_summary",
     return_value=SUMMARY_RULE
 )
 @patch(
-    "workflow.langgraph.nodes.is_ollama_available",
+    "a2a.agents.handlers.is_ollama_available",
     return_value=True
 )
 def test_memory_path(

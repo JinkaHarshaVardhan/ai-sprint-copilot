@@ -4169,3 +4169,400 @@ No Slack
 No meeting summarizer
 
 Stop after bug fix.
+
+# Sprint 4 — A2A Runtime Upgrade
+
+Goal:
+
+Convert AI Sprint Copilot into:
+
+AI Sprint Copilot A2A Edition
+
+Showcase:
+
+✓ Agent2Agent Protocol
+
+✓ LangGraph orchestration
+
+✓ LangChain refinement
+
+✓ Multi-agent execution
+
+✓ Agent observability
+
+✓ Real-time agent routing panel
+
+---
+
+## Target Architecture
+
+User
+
+↓
+
+Chat UI
+
+↓
+
+Router Agent (A2A Client)
+
+↓
+
+Agent Discovery
+
+GET /.well-known/agent-card.json
+
+↓
+
+LangGraph Supervisor
+
+├── Summary Agent
+├── Standup Agent
+├── Risk Agent
+├── ReAct Agent
+├── Memory Agent
+├── GitHub Agent
+├── Plane Agent
+├── Merge Agent
+
+↓
+
+LangChain Merge
+
+↓
+
+Qwen (Ollama)
+
+↓
+
+UI Response
+
+---
+
+## A2A Components
+
+Create:
+
+a2a/
+
+cards/
+
+summary_card.json
+
+risk_card.json
+
+standup_card.json
+
+react_card.json
+
+memory_card.json
+
+github_card.json
+
+plane_card.json
+
+merge_card.json
+
+router_card.json
+
+---
+
+## A2A Runtime
+
+Create:
+
+a2a/
+
+core/
+
+message.py
+
+task.py
+
+artifact.py
+
+part.py
+
+context.py
+
+events.py
+
+agent_registry.py
+
+a2a_client.py
+
+a2a_server.py
+
+stream_manager.py
+
+task_manager.py
+
+---
+
+## Agent Discovery
+
+Expose:
+
+GET
+
+/.well-known/agent-card.json
+
+Each agent must expose:
+
+name
+
+skills
+
+endpoint
+
+input_modes
+
+output_modes
+
+streaming=true
+
+---
+
+## LangGraph
+
+Keep existing graph.
+
+Upgrade nodes:
+
+Memory Node
+
+↓
+
+Router Node
+
+↓
+
+A2A SendMessage
+
+↓
+
+Agent Execute
+
+↓
+
+Task Update
+
+↓
+
+Artifact Update
+
+↓
+
+LangChain Merge
+
+↓
+
+Output Node
+
+---
+
+## LangChain Layer
+
+Use:
+
+PromptTemplate
+
+RunnableSequence
+
+RunnableParallel
+
+MergeOutputParser
+
+Add:
+
+A2A response formatter
+
+artifact parser
+
+trace formatter
+
+---
+
+## UI Upgrade
+
+Add RIGHT PANEL:
+
+Agent Observatory
+
+Sections:
+
+1.
+
+Agent Cards
+
+online
+
+busy
+
+idle
+
+2.
+
+Active Agent Flow
+
+Router
+
+↓
+
+Risk
+
+↓
+
+Summary
+
+↓
+
+Merge
+
+3.
+
+A2A Logs
+
+09:41
+
+Router → SendMessage
+
+09:41
+
+Risk → WORKING
+
+09:42
+
+ArtifactUpdate
+
+09:42
+
+Completed
+
+4.
+
+Task Viewer
+
+task_id
+
+context_id
+
+status
+
+artifact_id
+
+5.
+
+LangGraph Trace
+
+node path
+
+conditional edge
+
+parallel fanout
+
+6.
+
+LangChain Trace
+
+prompt
+
+runnable
+
+parser
+
+merge
+
+---
+
+## Multi-Agent Queries
+
+“What is sprint status and risks?”
+
+Router
+
+↓
+
+Summary Agent
+
++
+
+Risk Agent
+
+↓
+
+Merge Agent
+
+↓
+
+LangChain
+
+↓
+
+Response
+
+“Generate standup and remaining tasks”
+
+Standup
+
++
+
+ReAct
+
+↓
+
+Merge
+
+---
+
+## Verification
+
+python scripts/demo/run_demo.py
+
+"What is sprint status and risks?"
+
+Expected:
+
+summary
+
+risk
+
+merge
+
+task ids
+
+artifacts
+
+A2A logs
+
+Open:
+
+frontend/chat
+
+Verify:
+
+right observability panel
+
+agent cards
+
+streaming logs
+
+LangGraph view
+
+LangChain view
+
+---
+
+Do NOT remove:
+
+existing agents
+
+memory
+
+merge
+
+tests
+
+Ollama
+
+Only wrap into A2A.

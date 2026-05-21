@@ -1,0 +1,21 @@
+{
+  "name": "ReAct Agent",
+  "description": "Reasoning and acting agent for tasks, activity, and fallback queries.",
+  "url": "http://127.0.0.1:8000/a2a/agents/react",
+  "version": "1.0.0",
+  "protocolVersion": "0.2",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "react-query",
+      "name": "ReAct Query",
+      "description": "Tool-using agent with trace for sprint questions",
+      "tags": ["react", "tools"]
+    }
+  ],
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text", "application/json"]
+}

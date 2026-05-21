@@ -44,39 +44,44 @@ def isolated_session():
 
 
 @patch(
-    "workflow.merge.merge_manager.run_merge_refine_chain",
+    "workflow.langgraph.a2a_supervisor.run_merge_refine_chain",
     return_value={
         "narrative": "Demo merged narrative",
         "recommendations": "Demo recommendations",
         "refined_answer": "Demo unified response",
-    }
+    },
 )
 @patch(
-    "workflow.merge.merge_manager.is_ollama_available",
-    return_value=True
+    "workflow.langgraph.a2a_supervisor.is_ollama_available",
+    return_value=True,
 )
 @patch(
-    "workflow.merge.parallel_executor.enhance_risk",
-    return_value={**RISK_RULE, "risk_explanation": "Low risk"}
+    "a2a.agents.handlers.is_ollama_available",
+    return_value=True,
 )
 @patch(
-    "workflow.merge.parallel_executor.enhance_summary",
-    return_value={**SUMMARY_RULE, "narrative": "Healthy"}
+    "a2a.agents.handlers.enhance_risk",
+    return_value={**RISK_RULE, "risk_explanation": "Low risk"},
 )
 @patch(
-    "workflow.merge.parallel_executor.generate_risk",
-    return_value=RISK_RULE
+    "a2a.agents.handlers.enhance_summary",
+    return_value={**SUMMARY_RULE, "narrative": "Healthy"},
 )
 @patch(
-    "workflow.merge.parallel_executor.generate_summary",
-    return_value=SUMMARY_RULE
+    "a2a.agents.handlers.generate_risk",
+    return_value=RISK_RULE,
+)
+@patch(
+    "a2a.agents.handlers.generate_summary",
+    return_value=SUMMARY_RULE,
 )
 def test_demo_status_and_risks_query(
     mock_summary,
     mock_risk,
     mock_enhance_summary,
     mock_enhance_risk,
-    mock_ollama,
+    mock_handlers_ollama,
+    mock_supervisor_ollama,
     mock_refine,
 ):
 
@@ -87,39 +92,26 @@ def test_demo_status_and_risks_query(
 
     assert result["intent"] == "merge"
     assert result["response"] == "Demo unified response"
-    assert result["parallel"] is True
-    assert len(result["trace"]) >= 0
+    assert result.get("merged") is True
+    assert "a2a" in result
     assert "history" in result
 
 
 @patch(
-    "workflow.merge.parallel_executor.is_ollama_available",
-    return_value=False
+    "a2a.agents.handlers.is_ollama_available",
+    return_value=False,
 )
 @patch(
-    "workflow.merge.parallel_executor.enhance_react",
-    return_value=REACT_RULE
+    "a2a.agents.handlers.run_react",
+    return_value=REACT_RULE,
 )
 @patch(
-    "workflow.merge.parallel_executor.enhance_standup",
-    return_value={
-        "standups": [],
-        "narrative": "Standup done",
-    }
-)
-@patch(
-    "workflow.merge.parallel_executor.run_react",
-    return_value=REACT_RULE
-)
-@patch(
-    "workflow.merge.parallel_executor.generate_standup",
-    return_value=[]
+    "a2a.agents.handlers.generate_standup",
+    return_value=[],
 )
 def test_demo_standup_and_tasks(
     mock_standup,
     mock_react,
-    mock_enhance_standup,
-    mock_enhance_react,
     mock_ollama,
 ):
 

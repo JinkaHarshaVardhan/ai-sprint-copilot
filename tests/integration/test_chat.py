@@ -101,7 +101,7 @@ def test_detect_intent_routing():
 
 
 @patch(
-    "workflow.langgraph.nodes.generate_summary",
+    "a2a.agents.handlers.generate_summary",
     return_value=SUMMARY_OUTPUT
 )
 def test_chat_status_query(mock_generate_summary):
@@ -131,7 +131,7 @@ def test_chat_status_query(mock_generate_summary):
 
 
 @patch(
-    "workflow.langgraph.nodes.generate_risk",
+    "a2a.agents.handlers.generate_risk",
     return_value=RISK_OUTPUT
 )
 def test_chat_risk_query(mock_generate_risk):
@@ -160,15 +160,15 @@ def test_chat_risk_query(mock_generate_risk):
 
 
 @patch(
-    "workflow.langgraph.nodes.is_ollama_available",
+    "a2a.agents.handlers.is_ollama_available",
     return_value=True
 )
 @patch(
-    "workflow.langgraph.nodes.enhance_standup",
+    "a2a.agents.handlers.enhance_standup",
     return_value=STANDUP_OUTPUT
 )
 @patch(
-    "workflow.langgraph.nodes.generate_standup",
+    "a2a.agents.handlers.generate_standup",
     return_value=STANDUP_OUTPUT["standups"]
 )
 def test_chat_standup_query(
@@ -199,15 +199,15 @@ def test_chat_standup_query(
 
 
 @patch(
-    "workflow.langgraph.nodes.is_ollama_available",
+    "a2a.agents.handlers.is_ollama_available",
     return_value=True
 )
 @patch(
-    "workflow.langgraph.nodes.enhance_react",
+    "a2a.agents.handlers.enhance_react",
     return_value=REACT_OUTPUT
 )
 @patch(
-    "workflow.langgraph.nodes.run_react",
+    "a2a.agents.handlers.run_react",
     return_value=REACT_OUTPUT
 )
 def test_chat_task_query(
@@ -240,11 +240,11 @@ def test_chat_task_query(
 
 
 @patch(
-    "workflow.langgraph.nodes.is_ollama_available",
+    "a2a.agents.handlers.is_ollama_available",
     return_value=True
 )
 @patch(
-    "workflow.langgraph.nodes.enhance_react",
+    "a2a.agents.handlers.enhance_react",
     return_value={
         **REACT_OUTPUT,
         "answer": (
@@ -259,7 +259,7 @@ def test_chat_task_query(
     }
 )
 @patch(
-    "workflow.langgraph.nodes.run_react",
+    "a2a.agents.handlers.run_react",
     return_value={
         "trace": [
             {

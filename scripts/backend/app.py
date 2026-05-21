@@ -10,6 +10,7 @@ from scripts.backend.routes.risk_routes import router as risk_router
 from scripts.backend.routes.react_routes import router as react_router
 from scripts.backend.routes.chat_routes import router as chat_router
 from scripts.backend.routes.memory_routes import router as memory_router
+from scripts.backend.routes.a2a_routes import router as a2a_router
 
 app = FastAPI(
     title="AI Sprint Copilot"
@@ -59,11 +60,16 @@ app.include_router(
     memory_router
 )
 
+app.include_router(
+    a2a_router
+)
+
 
 @app.get("/")
 def root():
 
     return {
         "message":
-        "AI Sprint Copilot Running"
+        "AI Sprint Copilot A2A Edition Running",
+        "a2a": True,
     }

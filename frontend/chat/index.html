@@ -19,7 +19,7 @@
         />
         <div>
           <h1>AI Sprint Copilot</h1>
-          <p class="header-subtitle">Sprint intelligence chat</p>
+          <p class="header-subtitle">A2A Edition — multi-agent observability</p>
         </div>
       </div>
       <div class="header-status">
@@ -27,6 +27,15 @@
         <span id="status-label">Checking…</span>
       </div>
     </header>
+
+    <div id="connection-banner" class="connection-banner" hidden>
+      <strong>Backend not running.</strong>
+      Start it with:
+      <code>uvicorn scripts.backend.app:app --reload</code>
+      (from the <code>ai-sprint-copilot</code> folder). Serve this page with
+      <code>python -m http.server 5500</code> from <code>frontend/</code>, then open
+      <a href="http://127.0.0.1:5500/chat/index.html">http://127.0.0.1:5500/chat/index.html</a>.
+    </div>
 
     <main class="main">
       <section class="chat-panel">
@@ -40,6 +49,8 @@
               <li><button type="button" class="prompt-chip" data-prompt="Any risks?">Any risks?</button></li>
               <li><button type="button" class="prompt-chip" data-prompt="What tasks remain?">What tasks remain?</button></li>
               <li><button type="button" class="prompt-chip" data-prompt="Who worked yesterday?">Who worked yesterday?</button></li>
+              <li><button type="button" class="prompt-chip" data-prompt="What is sprint status and risks?">Status and risks</button></li>
+              <li><button type="button" class="prompt-chip" data-prompt="Generate standup and remaining tasks">Standup and tasks</button></li>
             </ul>
           </div>
         </div>
@@ -80,7 +91,43 @@
           <div id="standups-content" class="panel-content"></div>
         </section>
 
-        <p class="panel-empty" id="panel-empty">Side panels update after each response.</p>
+        <p class="panel-empty" id="panel-empty">Context panels update after each response.</p>
+      </aside>
+
+      <aside class="observatory-panel" id="observatory-panel">
+        <h2 class="observatory-title">Agent Observatory</h2>
+
+        <section class="obs-block">
+          <h3>Agent Cards</h3>
+          <div id="agent-cards" class="agent-cards-grid"></div>
+        </section>
+
+        <section class="obs-block">
+          <h3>Active Flow</h3>
+          <ul id="active-flow" class="flow-list"></ul>
+        </section>
+
+        <section class="obs-block">
+          <h3>A2A Logs</h3>
+          <div id="a2a-logs" class="a2a-logs"></div>
+        </section>
+
+        <section class="obs-block">
+          <h3>Task Viewer</h3>
+          <div id="task-viewer" class="task-viewer"></div>
+        </section>
+
+        <section class="obs-block">
+          <h3>LangGraph Trace</h3>
+          <ul id="langgraph-trace" class="trace-list"></ul>
+        </section>
+
+        <section class="obs-block">
+          <h3>LangChain Trace</h3>
+          <ul id="langchain-trace" class="trace-list"></ul>
+        </section>
+
+        <p class="panel-empty" id="obs-empty">A2A observability updates after each chat.</p>
       </aside>
     </main>
   </div>

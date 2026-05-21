@@ -1,0 +1,21 @@
+{
+  "name": "Standup Agent",
+  "description": "Generates per-developer standup updates from commits and tasks.",
+  "url": "http://127.0.0.1:8000/a2a/agents/standup",
+  "version": "1.0.0",
+  "protocolVersion": "0.2",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "daily-standup",
+      "name": "Daily Standup",
+      "description": "Yesterday, today, and blockers per developer",
+      "tags": ["standup", "team"]
+    }
+  ],
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text", "application/json"]
+}

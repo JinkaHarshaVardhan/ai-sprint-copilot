@@ -1,5 +1,8 @@
 const API_BASE = "http://127.0.0.1:8000";
-const CHAT_URL = `${API_BASE}/chat?mode=llm`;
+const CHAT_MODE = new URLSearchParams(window.location.search).get("mode") || "llm";
+const CHAT_URL = `${API_BASE}/chat?mode=${encodeURIComponent(CHAT_MODE)}`;
+const CHAT_TIMEOUT_MS = 300000;
+const FRONTEND_URL = "http://127.0.0.1:5500/chat/index.html";
 
 const chatHistory = document.getElementById("chat-history");
 const welcomeCard = document.getElementById("welcome-card");
@@ -19,7 +22,17 @@ const standupsPanel = document.getElementById("standups-panel");
 const standupsContent = document.getElementById("standups-content");
 const panelEmpty = document.getElementById("panel-empty");
 
+const agentCardsEl = document.getElementById("agent-cards");
+const activeFlowEl = document.getElementById("active-flow");
+const a2aLogsEl = document.getElementById("a2a-logs");
+const taskViewerEl = document.getElementById("task-viewer");
+const langgraphTraceEl = document.getElementById("langgraph-trace");
+const langchainTraceEl = document.getElementById("langchain-trace");
+const obsEmpty = document.getElementById("obs-empty");
+
 let isSending = false;
+
+let backendConnected = false;
 
 document.addEventListener("DOMContentLoaded", () => {
   checkBackendStatus();
@@ -48,10 +61,12 @@ async function checkBackendStatus() {
   try {
     const response = await fetch(`${API_BASE}/`, {
       method: "GET",
+      signal: AbortSignal.timeout(5000),
     });
 
     if (response.ok) {
       setConnectionStatus(true);
+      await preloadAgentCards();
       return;
     }
 
@@ -61,10 +76,56 @@ async function checkBackendStatus() {
   }
 }
 
+async function preloadAgentCards() {
+  try {
+    const response = await fetch(`${API_BASE}/a2a/agents`, {
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      return;
+    }
+
+    const data = await response.json();
+    const cards = (data.agents || []).map((card) => ({
+      agentId: card.agentId,
+      name: card.name,
+      status: card.status || "online",
+      skills: card.skills || [],
+    }));
+
+    if (cards.length) {
+      obsEmpty.hidden = true;
+      agentCardsEl.innerHTML = renderAgentCards(cards);
+    }
+  } catch {
+    /* backend may have gone away; ignore */
+  }
+}
+
 function setConnectionStatus(connected) {
+  backendConnected = connected;
   statusDot.classList.toggle("connected", connected);
   statusDot.classList.toggle("disconnected", !connected);
   statusLabel.textContent = connected ? "Connected" : "Disconnected";
+
+  const banner = document.getElementById("connection-banner");
+  if (banner) {
+    banner.hidden = connected;
+  }
+
+  sendBtn.disabled = isSending || !connected;
+}
+
+function backendSetupHint() {
+  return (
+    "Start the backend in a separate terminal:\n" +
+    "  cd ai-sprint-copilot\n" +
+    "  uvicorn scripts.backend.app:app --reload\n\n" +
+    `Open this UI at ${FRONTEND_URL} (not as a local file).\n` +
+    "From the frontend folder:\n" +
+    "  python -m http.server 5500"
+  );
 }
 
 async function onSubmit(event) {
@@ -76,6 +137,14 @@ async function onSubmit(event) {
     return;
   }
 
+  if (!backendConnected) {
+    await checkBackendStatus();
+    if (!backendConnected) {
+      appendErrorMessage(backendSetupHint());
+      return;
+    }
+  }
+
   hideWelcome();
   appendUserMessage(message);
   messageInput.value = "";
@@ -85,13 +154,17 @@ async function onSubmit(event) {
     const data = await sendChatRequest(message);
     appendAssistantMessage(data);
     renderSidePanels(data);
+    renderObservatory(data);
     setConnectionStatus(true);
   } catch (error) {
     let message = error.message || "Request failed.";
 
-    if (message.includes("Failed to fetch")) {
-      message +=
-        " Open the UI via http://127.0.0.1:5500/chat/index.html (python -m http.server 5500 from frontend/) and ensure the backend is running.";
+    if (
+      message.includes("Failed to fetch") ||
+      message.includes("aborted") ||
+      error.name === "TimeoutError"
+    ) {
+      message = backendSetupHint();
     }
 
     appendErrorMessage(message);
@@ -108,6 +181,7 @@ async function sendChatRequest(message) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ message }),
+    signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -141,8 +215,10 @@ function appendAssistantMessage(data) {
 
   if (data.intent) {
     const badge = document.createElement("span");
-    badge.className = `intent-badge intent-${escapeAttr(data.intent)}`;
-    badge.textContent = data.intent;
+    const intentClass =
+      data.intent === "merge" ? "intent-merge" : `intent-${escapeAttr(data.intent)}`;
+    badge.className = `intent-badge ${intentClass}`;
+    badge.textContent = data.merged ? `${data.intent} (multi)` : data.intent;
     bubble.appendChild(badge);
     bubble.appendChild(document.createElement("br"));
   }
@@ -243,6 +319,133 @@ function renderSidePanels(data) {
   }
 
   panelEmpty.hidden = anyVisible;
+}
+
+function renderObservatory(data) {
+  const a2a = data.a2a;
+
+  if (!a2a) {
+    resetObservatory();
+    return;
+  }
+
+  obsEmpty.hidden = true;
+
+  agentCardsEl.innerHTML = renderAgentCards(a2a.agent_cards || []);
+  activeFlowEl.innerHTML = renderFlowList(a2a.flow || []);
+  a2aLogsEl.innerHTML = renderA2ALogs(a2a.logs || []);
+  taskViewerEl.innerHTML = renderTaskViewer(a2a.tasks || []);
+  langgraphTraceEl.innerHTML = renderTraceList(a2a.langgraph_trace || []);
+  langchainTraceEl.innerHTML = renderTraceList(a2a.langchain_trace || []);
+}
+
+function resetObservatory() {
+  agentCardsEl.innerHTML = "";
+  activeFlowEl.innerHTML = "";
+  a2aLogsEl.innerHTML = "";
+  taskViewerEl.innerHTML = "";
+  langgraphTraceEl.innerHTML = "";
+  langchainTraceEl.innerHTML = "";
+  obsEmpty.hidden = false;
+}
+
+function renderAgentCards(cards) {
+  if (!cards.length) {
+    return "<p class='obs-muted'>No agent cards</p>";
+  }
+
+  return cards
+    .map((card) => {
+      const status = card.status || "online";
+      const skills = (card.skills || [])
+        .map((s) => (typeof s === "string" ? s : s.name || s.id))
+        .filter(Boolean)
+        .join(", ");
+
+      return `
+        <article class="agent-card" data-agent="${escapeAttr(card.agentId || "")}">
+          <div class="agent-card-header">
+            <span class="agent-card-name">${escapeHtml(card.name || card.agentId)}</span>
+            <span class="agent-status ${escapeAttr(status)}">${escapeHtml(status)}</span>
+          </div>
+          <div class="agent-card-skills">${escapeHtml(skills || "—")}</div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function renderFlowList(flow) {
+  if (!flow.length) {
+    return "<li class='obs-muted'>No active flow</li>";
+  }
+
+  return flow.map((edge) => `<li>${escapeHtml(edge)}</li>`).join("");
+}
+
+function renderA2ALogs(logs) {
+  if (!logs.length) {
+    return "<div class='obs-muted'>No A2A events</div>";
+  }
+
+  return logs
+    .map((log) => {
+      const status = log.status || "";
+      const statusHtml = status
+        ? `<span class="log-status ${escapeAttr(status)}">${escapeHtml(status)}</span> `
+        : "";
+      const ids = [
+        log.taskId ? `task ${log.taskId.slice(0, 8)}` : "",
+        log.contextId ? `ctx ${log.contextId.slice(0, 8)}` : "",
+        log.artifactId ? `art ${log.artifactId.slice(0, 8)}` : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+
+      return `
+        <div class="a2a-log-line">
+          <span>${escapeHtml(log.timestamp || "")}</span>
+          <strong>${escapeHtml(log.agentId || "system")}</strong>
+          ${statusHtml}
+          <span>${escapeHtml(log.type || log.message || "")}</span>
+          ${ids ? `<div class="log-ids">${escapeHtml(ids)}</div>` : ""}
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderTaskViewer(tasks) {
+  if (!tasks.length) {
+    return "<p class='obs-muted'>No tasks</p>";
+  }
+
+  return tasks
+    .map((task) => {
+      const status = task.status || "WORKING";
+      return `
+        <div class="task-card">
+          <div><strong>${escapeHtml(task.agentId || "agent")}</strong></div>
+          <div class="task-status ${escapeAttr(status)}">${escapeHtml(status)}</div>
+          <div>task ${escapeHtml((task.taskId || "").slice(0, 12))}…</div>
+          <div>ctx ${escapeHtml((task.contextId || "").slice(0, 12))}…</div>
+          ${
+            task.artifactId
+              ? `<div>artifact ${escapeHtml(task.artifactId.slice(0, 12))}…</div>`
+              : ""
+          }
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderTraceList(items) {
+  if (!items.length) {
+    return "<li class='obs-muted'>—</li>";
+  }
+
+  return items.map((item) => `<li>${escapeHtml(String(item))}</li>`).join("");
 }
 
 function resetSidePanels() {
@@ -414,7 +617,7 @@ function createMessageElement(role, text) {
 
 function setLoading(loading) {
   isSending = loading;
-  sendBtn.disabled = loading;
+  sendBtn.disabled = loading || !backendConnected;
   sendBtn.classList.toggle("loading", loading);
   messageInput.disabled = loading;
 }

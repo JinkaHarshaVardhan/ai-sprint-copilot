@@ -79,7 +79,7 @@ def test_memory_clear():
 
 
 @patch(
-    "workflow.langgraph.nodes.generate_summary",
+    "a2a.agents.handlers.generate_summary",
     return_value=SUMMARY_RESULT
 )
 def test_post_memory_stores_turn(mock_generate_summary):
@@ -135,11 +135,11 @@ def test_memory_overflow_fifo():
 
 
 @patch(
-    "workflow.langgraph.nodes.generate_risk",
+    "a2a.agents.handlers.generate_risk",
     return_value=RISK_RESULT
 )
 @patch(
-    "workflow.langgraph.nodes.generate_summary",
+    "a2a.agents.handlers.generate_summary",
     return_value=SUMMARY_RESULT
 )
 def test_chat_follow_up_show_risks_too(
@@ -182,7 +182,7 @@ def test_chat_follow_up_show_risks_too(
 
 
 @patch(
-    "workflow.langgraph.nodes.generate_summary",
+    "a2a.agents.handlers.generate_summary",
     return_value=SUMMARY_RESULT
 )
 def test_chat_follow_up_continue(mock_generate_summary):
@@ -215,7 +215,7 @@ def test_chat_follow_up_continue(mock_generate_summary):
 
 
 @patch(
-    "workflow.langgraph.nodes.enhance_react",
+    "a2a.agents.handlers.enhance_react",
     return_value={
         "intent": INTENT_REACT,
         "response": "Fallback help text",
@@ -224,14 +224,14 @@ def test_chat_follow_up_continue(mock_generate_summary):
     }
 )
 @patch(
-    "workflow.langgraph.nodes.run_react",
+    "a2a.agents.handlers.run_react",
     return_value={
         "trace": [{"thought": "Question not recognized."}],
         "answer": "Fallback help text",
     }
 )
 @patch(
-    "workflow.langgraph.nodes.is_ollama_available",
+    "a2a.agents.handlers.is_ollama_available",
     return_value=False
 )
 def test_chat_includes_history_context(
@@ -241,7 +241,7 @@ def test_chat_includes_history_context(
 ):
 
     with patch(
-        "workflow.langgraph.nodes.generate_summary",
+        "a2a.agents.handlers.generate_summary",
         return_value=SUMMARY_RESULT
     ):
 

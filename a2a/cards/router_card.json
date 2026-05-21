@@ -1,0 +1,21 @@
+{
+  "name": "Router Agent",
+  "description": "Routes user queries to specialist sprint agents via A2A SendMessage.",
+  "url": "http://127.0.0.1:8000/a2a/agents/router",
+  "version": "1.0.0",
+  "protocolVersion": "0.2",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "route-intent",
+      "name": "Intent Routing",
+      "description": "Detect single or multi-agent intents from natural language",
+      "tags": ["routing", "orchestration"]
+    }
+  ],
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text", "application/json"]
+}

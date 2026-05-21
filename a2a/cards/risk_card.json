@@ -1,0 +1,21 @@
+{
+  "name": "Risk Agent",
+  "description": "Detects sprint risks, overdue tasks, stale PRs, and inactive contributors.",
+  "url": "http://127.0.0.1:8000/a2a/agents/risk",
+  "version": "1.0.0",
+  "protocolVersion": "0.2",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "risk-engine",
+      "name": "Risk Engine",
+      "description": "Rule-based risk detection with LLM explanation",
+      "tags": ["risk", "alerts"]
+    }
+  ],
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text", "application/json"]
+}

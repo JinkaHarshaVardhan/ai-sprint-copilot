@@ -242,34 +242,21 @@ def test_merge_manager_summary_and_risk(
 
 
 @patch(
-    "workflow.merge.parallel_executor.enhance_standup",
-    return_value={
-        "standups": STANDUP_RULE,
-        "narrative": "Standup ready",
-    }
+    "a2a.agents.handlers.is_ollama_available",
+    return_value=False,
 )
 @patch(
-    "workflow.merge.parallel_executor.enhance_react",
-    return_value=REACT_RULE
+    "a2a.agents.handlers.run_react",
+    return_value=REACT_RULE,
 )
 @patch(
-    "workflow.merge.parallel_executor.generate_standup",
-    return_value=STANDUP_RULE
-)
-@patch(
-    "workflow.merge.parallel_executor.run_react",
-    return_value=REACT_RULE
-)
-@patch(
-    "workflow.merge.parallel_executor.is_ollama_available",
-    return_value=False
+    "a2a.agents.handlers.generate_standup",
+    return_value=STANDUP_RULE,
 )
 def test_chat_merge_summary_and_standup(
-    mock_ollama,
-    mock_react,
     mock_standup,
-    mock_enhance_react,
-    mock_enhance_standup,
+    mock_react,
+    mock_ollama,
 ):
 
     response = run_chat_graph(
@@ -284,7 +271,7 @@ def test_chat_merge_summary_and_standup(
 
 
 @patch(
-    "workflow.langgraph.nodes.generate_summary",
+    "a2a.agents.handlers.generate_summary",
     return_value=SUMMARY_RULE
 )
 def test_chat_single_intent_fallback_to_langgraph(

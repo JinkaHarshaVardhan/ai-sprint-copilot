@@ -75,6 +75,29 @@ def main():
                 )
             )
 
+            a2a = result.get("a2a")
+
+            if a2a:
+
+                print("\n--- A2A Observatory ---")
+
+                print("Flow:", " → ".join(a2a.get("flow", [])))
+
+                print(
+                    "Tasks:",
+                    len(a2a.get("tasks", [])),
+                )
+
+                print(
+                    "LangGraph:",
+                    a2a.get("langgraph_trace", []),
+                )
+
+                print(
+                    "LangChain:",
+                    a2a.get("langchain_trace", []),
+                )
+
         except Exception as error:
 
             print(

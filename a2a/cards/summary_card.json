@@ -1,0 +1,21 @@
+{
+  "name": "Summary Agent",
+  "description": "Generates sprint health summaries from GitHub and Plane data.",
+  "url": "http://127.0.0.1:8000/a2a/agents/summary",
+  "version": "1.0.0",
+  "protocolVersion": "0.2",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "sprint-summary",
+      "name": "Sprint Summary",
+      "description": "Sprint status, completed work, in progress, and pending tasks",
+      "tags": ["summary", "sprint"]
+    }
+  ],
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text", "application/json"]
+}

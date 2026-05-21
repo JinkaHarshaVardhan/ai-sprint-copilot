@@ -104,12 +104,42 @@ body {
   background: var(--danger);
 }
 
+.connection-banner {
+  flex-shrink: 0;
+  padding: 0.65rem 1.25rem;
+  background: rgba(239, 68, 68, 0.15);
+  border-bottom: 1px solid var(--danger);
+  font-size: 0.85rem;
+  color: #fecaca;
+}
+
+.connection-banner code {
+  background: rgba(0, 0, 0, 0.25);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.connection-banner a {
+  color: #93c5fd;
+}
+
 /* Main layout */
 .main {
   display: grid;
-  grid-template-columns: 1fr minmax(260px, 320px);
+  grid-template-columns: 1fr minmax(220px, 260px) minmax(280px, 340px);
   flex: 1;
   min-height: 0;
+}
+
+@media (max-width: 1200px) {
+  .main {
+    grid-template-columns: 1fr minmax(240px, 300px);
+  }
+
+  .observatory-panel {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -120,6 +150,13 @@ body {
 
   .side-panel {
     max-height: 220px;
+    border-left: none !important;
+    border-top: 1px solid var(--border);
+  }
+
+  .observatory-panel {
+    display: block;
+    max-height: 280px;
     border-left: none !important;
     border-top: 1px solid var(--border);
   }
@@ -285,6 +322,7 @@ body {
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid var(--danger);
   color: #fca5a5;
+  white-space: pre-wrap;
 }
 
 /* Input */
@@ -519,4 +557,178 @@ body {
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   border: 0;
+}
+
+/* A2A Observatory (right sidebar) */
+.observatory-panel {
+  border-left: 1px solid var(--border);
+  background: #121a24;
+  overflow-y: auto;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.observatory-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.obs-block h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.agent-cards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.agent-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+.agent-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.agent-card-name {
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.agent-status {
+  font-size: 0.65rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.agent-status.online {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+}
+
+.agent-status.busy {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+.agent-status.idle {
+  background: rgba(139, 156, 179, 0.2);
+  color: var(--text-muted);
+}
+
+.agent-card-skills {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+.flow-list,
+.trace-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.flow-list li,
+.trace-list li {
+  font-size: 0.78rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.flow-list li:last-child,
+.trace-list li:last-child {
+  border-bottom: none;
+}
+
+.a2a-logs {
+  max-height: 160px;
+  overflow-y: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 0.72rem;
+}
+
+.a2a-log-line {
+  padding: 0.2rem 0;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(45, 63, 84, 0.5);
+}
+
+.a2a-log-line .log-status {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.a2a-log-line .log-status.FAILED {
+  color: var(--danger);
+}
+
+.a2a-log-line .log-status.WORKING {
+  color: var(--warning);
+}
+
+.task-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.task-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.45rem;
+  font-size: 0.72rem;
+}
+
+.task-card .task-status {
+  font-weight: 700;
+  font-size: 0.68rem;
+}
+
+.task-card .task-status.WORKING {
+  color: var(--warning);
+}
+
+.task-card .task-status.COMPLETED {
+  color: var(--success);
+}
+
+.task-card .task-status.FAILED {
+  color: var(--danger);
+}
+
+.intent-merge {
+  background: rgba(59, 130, 246, 0.25);
+  color: #93c5fd;
+}
+
+.obs-muted {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.log-ids {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
 }

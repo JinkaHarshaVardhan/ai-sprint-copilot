@@ -1,0 +1,21 @@
+{
+  "name": "Memory Agent",
+  "description": "Session memory for conversation history and follow-up resolution.",
+  "url": "http://127.0.0.1:8000/a2a/agents/memory",
+  "version": "1.0.0",
+  "protocolVersion": "0.2",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "session-memory",
+      "name": "Session Memory",
+      "description": "FIFO conversation memory with follow-up support",
+      "tags": ["memory", "context"]
+    }
+  ],
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text", "application/json"]
+}

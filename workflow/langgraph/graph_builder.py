@@ -2,9 +2,7 @@ from typing import Any, Dict
 
 from langgraph.graph import END, START, StateGraph
 
-from scripts.memory.memory_manager import get_memory_manager
-from workflow.merge.intent_splitter import detect_multi_intents
-from workflow.merge.merge_manager import MergeManager
+from workflow.langgraph.a2a_supervisor import run_a2a_chat_graph
 from workflow.langgraph.nodes import (
     intent_node,
     llm_node,
@@ -124,51 +122,10 @@ def run_chat_graph(
     mode: str = "llm"
 ) -> Dict[str, Any]:
 
-    memory_manager = get_memory_manager()
-
-    resolved_message = memory_manager.resolve_message(
-        message
+    return run_a2a_chat_graph(
+        message,
+        mode=mode,
     )
-
-    history_context = memory_manager.format_history_context()
-
-    intents = detect_multi_intents(resolved_message)
-
-    if len(intents) > 1:
-
-        merge_result = MergeManager().execute(
-            message=resolved_message,
-            mode=mode,
-            intents=intents,
-            history_context=history_context,
-            original_message=message,
-        )
-
-        memory_manager.add_turn(
-            message,
-            merge_result["intent"],
-            merge_result["response"],
-        )
-
-        merge_result["history"] = memory_manager.get_history()
-
-        merge_result["context"] = history_context
-
-        merge_result["message"] = message
-
-        return merge_result
-
-    graph = get_graph()
-
-    final_state = graph.invoke(
-        {
-            "message": message,
-            "mode": mode,
-            "trace": [],
-        }
-    )
-
-    return to_chat_response(final_state)
 
 
 def to_chat_response(state: GraphState) -> Dict[str, Any]:

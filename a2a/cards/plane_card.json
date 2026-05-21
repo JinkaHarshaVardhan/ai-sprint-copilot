@@ -1,0 +1,21 @@
+{
+  "name": "Plane Agent",
+  "description": "Fetches sprint tasks and work items from Plane.",
+  "url": "http://127.0.0.1:8000/a2a/agents/plane",
+  "version": "1.0.0",
+  "protocolVersion": "0.2",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "plane-tasks",
+      "name": "Plane Tasks",
+      "description": "Sprint tasks with assignees and states",
+      "tags": ["plane", "integration"]
+    }
+  ],
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["application/json"]
+}
