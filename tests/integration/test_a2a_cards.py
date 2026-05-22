@@ -50,7 +50,9 @@ def test_well_known_agent_card_endpoint():
 
     data = response.json()
 
-    assert data["name"] == "AI Sprint Copilot A2A Edition"
+    assert "AI Sprint Copilot" in data["name"]
+
+    assert data.get("projectName") or data.get("activeRepos") is not None
 
     assert data["capabilities"]["streaming"] is True
 

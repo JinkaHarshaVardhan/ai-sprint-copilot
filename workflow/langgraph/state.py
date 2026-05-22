@@ -20,3 +20,5 @@ class GraphState(TypedDict, total=False):
     response: str
 
     mode: str
+
+    project_context: Dict[str, Any]

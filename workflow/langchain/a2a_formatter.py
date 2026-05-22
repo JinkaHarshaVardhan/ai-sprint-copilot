@@ -39,6 +39,9 @@ def format_agent_cards(cards: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                     "capabilities",
                     {},
                 ).get("streaming", True),
+                "projectName": card.get("projectName", ""),
+                "activeRepos": card.get("activeRepos", []),
+                "planeUuid": card.get("planeUuid", ""),
             }
         )
 
@@ -54,10 +57,23 @@ def build_a2a_response_envelope(
 
     envelope = dict(core_response)
 
+    from scripts.backend.project_config.refresh_manager import (
+        get_refresh_manager,
+    )
+
     envelope["a2a"] = {
         **observability,
         "tasks": tasks,
         "agent_cards": agent_cards,
+        "project_events": get_refresh_manager().get_events()[-10:],
     }
+
+    if core_response.get("graphrag"):
+
+        envelope["graphrag"] = core_response["graphrag"]
+
+    elif core_response.get("graph_context"):
+
+        envelope["graphrag"] = core_response["graph_context"]
 
     return envelope

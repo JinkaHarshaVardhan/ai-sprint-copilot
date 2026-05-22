@@ -4566,3 +4566,882 @@ tests
 Ollama
 
 Only wrap into A2A.
+
+# Sprint 4.1 — Dynamic Project Tracking
+
+Goal:
+
+Make AI Sprint Copilot reusable across projects.
+
+Users only edit:
+
+.env
+
+No code changes needed.
+
+---
+
+## Environment Variables
+
+Create:
+
+.env
+
+```env
+
+# Github
+
+GITHUB_TOKEN=
+
+GITHUB_REPOS=org/repo1,org/repo2
+
+GITHUB_BRANCH=main
+
+SYNC_GITHUB=true
+
+# Plane
+
+PLANE_API_KEY=
+
+PLANE_WORKSPACE_ID=
+
+PLANE_PROJECT_UUID=
+
+SYNC_PLANE=true
+
+# Runtime
+
+PROJECT_NAME=
+
+PROJECT_DOMAIN=
+
+AUTO_DISCOVERY=true
+
+REFRESH_INTERVAL_MIN=15
+
+# LLM
+
+OLLAMA_MODEL=qwen3
+
+```
+
+---
+
+## Dynamic Sources
+
+System automatically tracks:
+
+Github:
+
+repositories
+
+commits
+
+PRs
+
+issues
+
+contributors
+
+branches
+
+release tags
+
+Plane:
+
+epics
+
+tasks
+
+sprints
+
+assignees
+
+blockers
+
+status
+
+priority
+
+labels
+
+---
+
+## New Runtime Layer
+
+backend/
+
+config/
+
+project_loader.py
+
+env_parser.py
+
+source_registry.py
+
+project_memory.py
+
+dynamic_router.py
+
+---
+
+## Flow
+
+Startup
+
+↓
+
+Read .env
+
+↓
+
+Load repos
+
+↓
+
+Load Plane UUID
+
+↓
+
+Create ProjectContext
+
+↓
+
+Register memory
+
+↓
+
+Update Agent Cards
+
+↓
+
+LangGraph routing
+
+↓
+
+Ready
+
+---
+
+## Project Context
+
+Example:
+
+```python
+
+ProjectContext(
+
+name="AI Sprint Copilot",
+
+repos=[
+
+"harsha/ai-sprint",
+
+"harsha/frontend"
+
+],
+
+plane_uuid="xyz123",
+
+workspace="team"
+
+)
+
+```
+
+All agents receive:
+
+project_context
+
+repo list
+
+plane ids
+
+task cache
+
+memory cache
+
+---
+
+## Auto Detection
+
+Changing:
+
+GITHUB_REPOS
+
+or
+
+PLANE_PROJECT_UUID
+
+Triggers:
+
+refresh agents
+
+rebuild cache
+
+reload memory
+
+reload graph
+
+update UI
+
+No restart required.
+
+---
+
+## Agent Upgrade
+
+Github Agent:
+
+read active repos
+
+track commits
+
+track PRs
+
+track branches
+
+Plane Agent:
+
+read active project uuid
+
+load sprint
+
+load blockers
+
+load velocity
+
+Summary Agent:
+
+consume github + plane
+
+Risk Agent:
+
+consume sprint state
+
+Merge Agent:
+
+combine outputs
+
+Router Agent:
+
+route by project
+
+---
+
+## UI Additions
+
+Right Panel:
+
+ACTIVE PROJECT
+
+Name
+
+Repo Count
+
+Plane UUID
+
+Workspace
+
+SYNC STATUS
+
+Github synced
+
+Plane synced
+
+MEMORY STATUS
+
+Loaded
+
+Refreshing
+
+Failed
+
+Tracked Repos
+
+repo1
+
+repo2
+
+repo3
+
+Project Switch Event Log
+
+repo changed
+
+plane updated
+
+memory rebuilt
+
+---
+
+## Runtime Commands
+
+Initial:
+
+python scripts/load_project.py
+
+Refresh:
+
+python scripts/refresh_context.py
+
+Verify:
+
+python scripts/check_sources.py
+
+Expected:
+
+repos discovered
+
+plane loaded
+
+memory updated
+
+agents refreshed
+
+---
+
+## Tests
+
+tests/
+
+test_env_loader.py
+
+test_repo_refresh.py
+
+test_plane_switch.py
+
+test_context_reload.py
+
+test_memory_refresh.py
+
+
+# Sprint 4.2
+
+AI Sprint Copilot A2A + GraphRAG Edition
+
+Goal:
+
+Keep:
+
+✓ A2A
+
+✓ LangGraph
+
+✓ LangChain
+
+✓ Memory
+
+✓ Existing agents
+
+Add:
+
+✓ GraphRAG
+
+✓ Knowledge graph
+
+✓ Entity extraction
+
+✓ Relationship retrieval
+
+✓ Community summaries
+
+✓ Graph observability UI
+
+---
+
+## Architecture
+
+Github
+
+Plane
+
+Memory
+
+Chat History
+
+↓
+
+Graph Builder
+
+Entity Extraction
+
+↓
+
+Relationship Extraction
+
+↓
+
+Knowledge Graph
+
+↓
+
+Community Detection
+
+↓
+
+Summary Generation
+
+↓
+
+Graph Store
+
+↓
+
+A2A Runtime
+
+↓
+
+LangGraph Supervisor
+
+↓
+
+Agents
+
+Summary
+
+Standup
+
+Risk
+
+ReAct
+
+Memory
+
+Merge
+
+Graph Agent
+
+↓
+
+LangChain Merge
+
+↓
+
+Qwen
+
+---
+
+## Graph Entities
+
+Developer
+
+Task
+
+Repo
+
+Commit
+
+PR
+
+Sprint
+
+Issue
+
+Risk
+
+Feature
+
+Epic
+
+Branch
+
+Community
+
+---
+
+## Relations
+
+developer
+
+WORKS_ON
+
+task
+
+task
+
+BLOCKED_BY
+
+risk
+
+commit
+
+BELONGS_TO
+
+repo
+
+pr
+
+REVIEWS
+
+developer
+
+task
+
+LINKED_TO
+
+commit
+
+feature
+
+PART_OF
+
+epic
+
+sprint
+
+CONTAINS
+
+task
+
+---
+
+## Graph Layer
+
+Create:
+
+graphrag/
+
+builder/
+
+entity_extractor.py
+
+relation_extractor.py
+
+graph_builder.py
+
+community_detector.py
+
+summary_generator.py
+
+embedding_manager.py
+
+graph_store.py
+
+query_router.py
+
+---
+
+## Retrieval Modes
+
+1.
+
+LOCAL
+
+Entity lookup
+
+Example:
+
+Who owns calculator history feature?
+
+↓
+
+task
+
+↓
+
+developer
+
+↓
+
+answer
+
+---
+
+2.
+
+GLOBAL
+
+Community search
+
+Example:
+
+Major sprint themes?
+
+↓
+
+Backend
+
+UI
+
+Risk
+
+Testing
+
+---
+
+3.
+
+DRIFT
+
+Local + Global
+
+Example:
+
+How is Harsha related to overdue work?
+
+developer
+
+↓
+
+tasks
+
+↓
+
+risk
+
+↓
+
+community
+
+---
+
+4.
+
+BASIC
+
+Current RAG
+
+---
+
+## Graph Agent
+
+New agent:
+
+GraphAgent
+
+Responsibilities:
+
+build graph
+
+query graph
+
+community search
+
+graph traversal
+
+neighbor retrieval
+
+multi-hop reasoning
+
+---
+
+## LangGraph Update
+
+Memory
+
+↓
+
+Router
+
+↓
+
+Graph Node
+
+↓
+
+A2A SendMessage
+
+↓
+
+Agent Execution
+
+↓
+
+Merge
+
+↓
+
+Output
+
+Graph node injects:
+
+entities
+
+relations
+
+communities
+
+paths
+
+---
+
+## LangChain Upgrade
+
+Add:
+
+GraphPromptTemplate
+
+GraphRunnable
+
+CommunityParser
+
+PathParser
+
+MergeGraphOutput
+
+---
+
+## UI
+
+Right Panel
+
+Existing:
+
+Agent Flow
+
+A2A Logs
+
+Task Viewer
+
+LangGraph Trace
+
+LangChain Trace
+
+Add:
+
+GRAPHRAG TAB
+
+Sections:
+
+1.
+
+Entities
+
+Developer
+
+Task
+
+Repo
+
+PR
+
+Risk
+
+2.
+
+Relations
+
+Harsha
+
+WORKS_ON
+
+Calculator History
+
+Calculator History
+
+BLOCKED_BY
+
+Review Delay
+
+3.
+
+Communities
+
+Backend
+
+Frontend
+
+Risk
+
+Research
+
+4.
+
+Graph Traversal
+
+Developer
+
+↓
+
+Task
+
+↓
+
+Risk
+
+↓
+
+Sprint
+
+5.
+
+Retrieval Mode
+
+LOCAL
+
+GLOBAL
+
+DRIFT
+
+BASIC
+
+6.
+
+Graph Path Viewer
+
+developer
+
+→ task
+
+→ commit
+
+→ repo
+
+7.
+
+Community Summary
+
+Current sprint focused on:
+
+backend features
+
+pending tasks
+
+review delays
+
+---
+
+## Runtime
+
+Build graph:
+
+python scripts/graphrag/build_graph.py
+
+Inspect:
+
+python scripts/graphrag/show_graph.py
+
+Query:
+
+python scripts/graphrag/query_graph.py
+
+"What risks affect calculator tasks?"
+
+Mode:
+
+local
+
+global
+
+drift
+
+---
+
+## Tests
+
+tests/graphrag/
+
+test_entities.py
+
+test_relations.py
+
+test_communities.py
+
+test_local_search.py
+
+test_global_search.py
+
+test_drift_search.py
+
+test_graph_agent.py

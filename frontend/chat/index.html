@@ -51,6 +51,9 @@
               <li><button type="button" class="prompt-chip" data-prompt="Who worked yesterday?">Who worked yesterday?</button></li>
               <li><button type="button" class="prompt-chip" data-prompt="What is sprint status and risks?">Status and risks</button></li>
               <li><button type="button" class="prompt-chip" data-prompt="Generate standup and remaining tasks">Standup and tasks</button></li>
+              <li><button type="button" class="prompt-chip" data-prompt="What happened in this sprint?">What happened in this sprint?</button></li>
+              <li><button type="button" class="prompt-chip" data-prompt="Show github blockers">Show github blockers</button></li>
+              <li><button type="button" class="prompt-chip" data-prompt="What changed today?">What changed today?</button></li>
             </ul>
           </div>
         </div>
@@ -71,6 +74,13 @@
       </section>
 
       <aside class="side-panel">
+        <section class="panel-block project-panel" id="project-panel">
+          <h3>Active Project</h3>
+          <div id="project-content" class="panel-content project-content">
+            <p class="obs-muted">Loading project…</p>
+          </div>
+        </section>
+
         <section class="panel-block" id="trace-panel" hidden>
           <h3>Trace</h3>
           <div id="trace-content" class="panel-content"></div>
@@ -95,8 +105,15 @@
       </aside>
 
       <aside class="observatory-panel" id="observatory-panel">
-        <h2 class="observatory-title">Agent Observatory</h2>
+        <div class="observatory-header">
+          <h2 class="observatory-title">Observatory</h2>
+          <div class="obs-tabs" role="tablist">
+            <button type="button" class="obs-tab active" data-tab="a2a" role="tab">A2A</button>
+            <button type="button" class="obs-tab" data-tab="graphrag" role="tab">GRAPHRAG</button>
+          </div>
+        </div>
 
+        <div id="obs-tab-a2a" class="obs-tab-panel active">
         <section class="obs-block">
           <h3>Agent Cards</h3>
           <div id="agent-cards" class="agent-cards-grid"></div>
@@ -128,6 +145,39 @@
         </section>
 
         <p class="panel-empty" id="obs-empty">A2A observability updates after each chat.</p>
+        </div>
+
+        <div id="obs-tab-graphrag" class="obs-tab-panel" hidden>
+          <section class="obs-block">
+            <h3>Entities</h3>
+            <div id="gr-entities" class="panel-content"></div>
+          </section>
+          <section class="obs-block">
+            <h3>Relations</h3>
+            <div id="gr-relations" class="panel-content"></div>
+          </section>
+          <section class="obs-block">
+            <h3>Communities</h3>
+            <div id="gr-communities" class="panel-content"></div>
+          </section>
+          <section class="obs-block">
+            <h3>Traversal</h3>
+            <div id="gr-traversal" class="panel-content traversal-chain"></div>
+          </section>
+          <section class="obs-block">
+            <h3>Retrieval Mode</h3>
+            <div id="gr-mode" class="panel-content"></div>
+          </section>
+          <section class="obs-block">
+            <h3>Graph Paths</h3>
+            <div id="gr-paths" class="panel-content"></div>
+          </section>
+          <section class="obs-block">
+            <h3>Community Summary</h3>
+            <div id="gr-summary" class="panel-content"></div>
+          </section>
+          <p class="panel-empty" id="gr-empty">GraphRAG updates after each chat.</p>
+        </div>
       </aside>
     </main>
   </div>

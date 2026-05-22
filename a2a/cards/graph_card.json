@@ -1,0 +1,33 @@
+{
+  "name": "Graph Agent",
+  "description": "GraphRAG knowledge graph retrieval over GitHub, Plane, and memory.",
+  "url": "http://127.0.0.1:8000/a2a/agents/graph",
+  "version": "1.0.0",
+  "protocolVersion": "0.2",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "graph-local",
+      "name": "Local Graph Search",
+      "description": "Entity lookup and neighborhood traversal",
+      "tags": ["graphrag", "local"]
+    },
+    {
+      "id": "graph-global",
+      "name": "Global Community Search",
+      "description": "Community-level sprint themes",
+      "tags": ["graphrag", "global"]
+    },
+    {
+      "id": "graph-drift",
+      "name": "DRIFT Traversal",
+      "description": "Combined local and global graph reasoning",
+      "tags": ["graphrag", "drift"]
+    }
+  ],
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text", "application/json"]
+}

@@ -29,14 +29,19 @@ const taskViewerEl = document.getElementById("task-viewer");
 const langgraphTraceEl = document.getElementById("langgraph-trace");
 const langchainTraceEl = document.getElementById("langchain-trace");
 const obsEmpty = document.getElementById("obs-empty");
+const projectContent = document.getElementById("project-content");
 
 let isSending = false;
 
 let backendConnected = false;
 
+let projectPollTimer = null;
+
 document.addEventListener("DOMContentLoaded", () => {
   checkBackendStatus();
   bindEvents();
+  bindObservatoryTabs();
+  startProjectPolling();
 });
 
 function bindEvents() {
@@ -66,7 +71,7 @@ async function checkBackendStatus() {
 
     if (response.ok) {
       setConnectionStatus(true);
-      await preloadAgentCards();
+      await Promise.all([preloadAgentCards(), loadActiveProject()]);
       return;
     }
 
@@ -155,6 +160,12 @@ async function onSubmit(event) {
     appendAssistantMessage(data);
     renderSidePanels(data);
     renderObservatory(data);
+    renderGraphRAG(data);
+    if (data.project) {
+      renderProjectPanel({ project: data.project });
+    } else {
+      loadActiveProject();
+    }
     setConnectionStatus(true);
   } catch (error) {
     let message = error.message || "Request failed.";
@@ -319,6 +330,189 @@ function renderSidePanels(data) {
   }
 
   panelEmpty.hidden = anyVisible;
+}
+
+function startProjectPolling() {
+  if (projectPollTimer) {
+    clearInterval(projectPollTimer);
+  }
+
+  projectPollTimer = setInterval(() => {
+    if (backendConnected) {
+      loadActiveProject();
+    }
+  }, 15000);
+}
+
+async function loadActiveProject() {
+  try {
+    const response = await fetch(`${API_BASE}/project`, {
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      return;
+    }
+
+    const data = await response.json();
+
+    renderProjectPanel(data);
+  } catch {
+    /* ignore */
+  }
+}
+
+function renderProjectPanel(data) {
+  if (!projectContent) {
+    return;
+  }
+
+  const project = data.project || data;
+
+  const repos = project.repos || [];
+
+  const sync = project.sync_state || {};
+
+  const events = data.events || sync.events || [];
+
+  projectContent.innerHTML = `
+    <div class="project-row"><strong>${escapeHtml(project.name || "—")}</strong></div>
+    <div class="project-row">Repos: ${repos.length}</div>
+    <ul class="panel-list project-repos">${repos
+      .map((r) => `<li>${escapeHtml(r)}</li>`)
+      .join("") || "<li><em>None</em></li>"}</ul>
+    <div class="project-row">Plane UUID: <code>${escapeHtml((project.plane_uuid || "").slice(0, 18))}…</code></div>
+    <div class="project-row">Workspace: ${escapeHtml(project.workspace || "—")}</div>
+    <div class="project-row">GitHub sync: ${escapeHtml(sync.github || project.sync_github ? "enabled" : "disabled")}</div>
+    <div class="project-row">Plane sync: ${escapeHtml(sync.plane || project.sync_plane ? "enabled" : "disabled")}</div>
+    <div class="project-row">Last refresh: ${escapeHtml(data.last_refresh || sync.last_refresh || "—")}</div>
+    <div class="project-events">${renderProjectEvents(events)}</div>
+  `;
+}
+
+function renderProjectEvents(events) {
+  if (!events || !events.length) {
+    return "<p class='obs-muted'>No project events yet</p>";
+  }
+
+  return `<ul class="panel-list">${events
+    .slice(-6)
+    .reverse()
+    .map(
+      (e) =>
+        `<li><span class="event-type">${escapeHtml(e.type)}</span> ${escapeHtml(e.detail || "")}</li>`
+    )
+    .join("")}</ul>`;
+}
+
+function bindObservatoryTabs() {
+  document.querySelectorAll(".obs-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.tab;
+
+      document.querySelectorAll(".obs-tab").forEach((t) => {
+        t.classList.toggle("active", t.dataset.tab === target);
+      });
+
+      document.getElementById("obs-tab-a2a").hidden = target !== "a2a";
+      document.getElementById("obs-tab-a2a").classList.toggle(
+        "active",
+        target === "a2a"
+      );
+
+      const grPanel = document.getElementById("obs-tab-graphrag");
+      grPanel.hidden = target !== "graphrag";
+      grPanel.classList.toggle("active", target === "graphrag");
+    });
+  });
+}
+
+function renderGraphRAG(data) {
+  const gr = data.graphrag || data.graph_context;
+
+  const grEmpty = document.getElementById("gr-empty");
+
+  if (!gr) {
+    if (grEmpty) grEmpty.hidden = false;
+    return;
+  }
+
+  if (grEmpty) grEmpty.hidden = true;
+
+  const entitiesEl = document.getElementById("gr-entities");
+  const relationsEl = document.getElementById("gr-relations");
+  const communitiesEl = document.getElementById("gr-communities");
+  const traversalEl = document.getElementById("gr-traversal");
+  const modeEl = document.getElementById("gr-mode");
+  const pathsEl = document.getElementById("gr-paths");
+  const summaryEl = document.getElementById("gr-summary");
+
+  const entities = gr.entities || [];
+
+  entitiesEl.innerHTML =
+    entities.length > 0
+      ? `<ul class="panel-list">${entities
+          .map(
+            (e) =>
+              `<li><strong>${escapeHtml(e.type || "")}</strong> ${escapeHtml(e.name || e.id || "")}</li>`
+          )
+          .join("")}</ul>`
+      : "<p class='obs-muted'>—</p>";
+
+  const relations = gr.relations || [];
+
+  relationsEl.innerHTML =
+    relations.length > 0
+      ? relations
+          .map((r) => {
+            const src = r.source_name || r.source || "?";
+            const tgt = r.target_name || r.target || "?";
+            return `<div class="gr-relation"><span>${escapeHtml(src)}</span> <em>${escapeHtml(r.relation || "")}</em> <span>${escapeHtml(tgt)}</span></div>`;
+          })
+          .join("")
+      : "<p class='obs-muted'>—</p>";
+
+  const communities = gr.communities || [];
+
+  communitiesEl.innerHTML =
+    communities.length > 0
+      ? `<ul class="panel-list">${communities
+          .map(
+            (c) =>
+              `<li><strong>${escapeHtml(c.label || c.id || "")}</strong> (${(c.members || []).length} members)</li>`
+          )
+          .join("")}</ul>`
+      : "<p class='obs-muted'>—</p>";
+
+  const traversal = gr.traversal || [];
+
+  if (traversal.length) {
+    traversalEl.innerHTML = traversal
+      .map((step, i) => {
+        const entity = step.entity || step;
+        const name = entity.name || entity.id || "?";
+        const arrow = i < traversal.length - 1 ? '<span class="tr-arrow">↓</span>' : "";
+        return `<div class="tr-step">${escapeHtml(name)}${arrow}</div>`;
+      })
+      .join("");
+  } else if ((gr.paths || []).length) {
+    traversalEl.innerHTML = gr.paths
+      .map((p) => `<div class="tr-step">${escapeHtml(p)}</div>`)
+      .join("");
+  } else {
+    traversalEl.innerHTML = "<p class='obs-muted'>Developer → Task → Risk → Sprint</p>";
+  }
+
+  modeEl.innerHTML = `<span class="gr-mode-badge">${escapeHtml((gr.graph_mode || gr.mode || "local").toUpperCase())}</span>`;
+
+  const paths = gr.paths || [];
+
+  pathsEl.innerHTML =
+    paths.length > 0
+      ? paths.map((p) => `<div class="gr-path">${escapeHtml(p)}</div>`).join("")
+      : "<p class='obs-muted'>—</p>";
+
+  summaryEl.innerHTML = `<p>${escapeHtml(gr.community_summary || gr.graph_response || "—")}</p>`;
 }
 
 function renderObservatory(data) {

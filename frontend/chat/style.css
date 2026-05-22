@@ -570,11 +570,90 @@ body {
   gap: 0.75rem;
 }
 
+.observatory-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
 .observatory-title {
-  margin: 0 0 0.25rem;
+  margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--accent);
+}
+
+.obs-tabs {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.obs-tab {
+  flex: 1;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.obs-tab.active {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border-color: var(--accent);
+}
+
+.obs-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.obs-tab-panel[hidden] {
+  display: none !important;
+}
+
+.gr-relation {
+  font-size: 0.75rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.gr-relation em {
+  color: var(--accent);
+  font-style: normal;
+  font-size: 0.68rem;
+}
+
+.gr-mode-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  background: rgba(139, 92, 246, 0.25);
+  color: #c4b5fd;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.traversal-chain .tr-step {
+  font-size: 0.78rem;
+  padding: 0.2rem 0;
+}
+
+.tr-arrow {
+  display: block;
+  color: var(--accent);
+  margin: 0.1rem 0;
+}
+
+.gr-path {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  padding: 0.2rem 0;
 }
 
 .obs-block h3 {
@@ -731,4 +810,29 @@ body {
   font-size: 0.65rem;
   color: var(--text-muted);
   margin-top: 0.15rem;
+}
+
+.project-panel {
+  border: 1px solid var(--accent);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.project-content {
+  font-size: 0.78rem;
+}
+
+.project-row {
+  margin-bottom: 0.35rem;
+}
+
+.project-repos {
+  max-height: 72px;
+  overflow-y: auto;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.project-events .event-type {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.7rem;
 }

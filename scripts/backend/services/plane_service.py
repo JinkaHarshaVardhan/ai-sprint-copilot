@@ -1,12 +1,5 @@
-from scripts.integrations.plane.plane_client import (
-    get_work_items
-)
-
-from scripts.backend.config import (
-    PLANE_API_KEY,
-    PLANE_WORKSPACE_SLUG,
-    PLANE_PROJECT_ID
-)
+from scripts.integrations.plane.plane_client import get_work_items
+from scripts.backend.project_config.source_registry import get_source_registry
 
 
 def _format_assignee(assignee):
@@ -57,22 +50,36 @@ def _format_sprint_state(item):
 
 def get_tasks():
 
-    if not all([
-        PLANE_API_KEY,
-        PLANE_WORKSPACE_SLUG,
-        PLANE_PROJECT_ID
-    ]):
+    binding = get_source_registry().plane_binding()
+
+    workspace = binding.get("workspace")
+
+    project_uuid = binding.get("project_uuid")
+
+    if not all([workspace, project_uuid]):
+
+        return []
+
+    from scripts.backend.project_config.project_context import (
+        get_project_context,
+    )
+
+    ctx = get_project_context()
+
+    if not ctx.plane_api_key:
 
         return []
 
     data = get_work_items(
-        PLANE_WORKSPACE_SLUG,
-        PLANE_PROJECT_ID,
+        workspace,
+        project_uuid,
         params={
             "expand": "assignees,state",
-            "per_page": 100
-        }
+            "per_page": 100,
+        },
     )
+
+    get_source_registry().touch_plane_sync()
 
     results = data.get("results", [])
 
@@ -87,7 +94,8 @@ def get_tasks():
                     item.get("assignees")
                 ),
                 "deadline": _format_deadline(item),
-                "sprint_state": _format_sprint_state(item)
+                "sprint_state": _format_sprint_state(item),
+                "project_uuid": project_uuid,
             }
         )
 

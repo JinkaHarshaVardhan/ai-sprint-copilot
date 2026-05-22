@@ -22,8 +22,11 @@ from scripts.backend.services.github_service import (
     get_pull_requests,
 )
 from scripts.backend.services.plane_service import get_tasks
+from scripts.backend.project_config.dynamic_router import route_with_project
+from scripts.backend.project_config.project_context import get_project_context
 from workflow.merge.intent_splitter import detect_multi_intents
 from workflow.merge.merge_manager import MergeManager
+from a2a.agents.graph_handler import handle_graph
 
 
 def _maybe_enhance(intent: str, rule_output, mode: str, enhance_fn):
@@ -53,12 +56,15 @@ def handle_router(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     message = payload.get("message", "")
 
-    intents = detect_multi_intents(message)
+    project = get_project_context()
+
+    routed = route_with_project(message, project)
 
     return {
-        "intents": intents,
-        "route": intents[0] if intents else "react",
-        "merged": len(intents) > 1,
+        **routed,
+        "project": project.name,
+        "repos": list(project.repos),
+        "plane_uuid": project.plane_uuid,
     }
 
 
@@ -160,7 +166,11 @@ def handle_memory(payload: Dict[str, Any]) -> Dict[str, Any]:
 
 def handle_github(payload: Dict[str, Any]) -> Dict[str, Any]:
 
+    project = get_project_context()
+
     return {
+        "project": project.name,
+        "repos": list(project.repos),
         "commits": get_commits(),
         "pull_requests": get_pull_requests(),
         "contributors": get_contributors(),
@@ -169,7 +179,12 @@ def handle_github(payload: Dict[str, Any]) -> Dict[str, Any]:
 
 def handle_plane(payload: Dict[str, Any]) -> Dict[str, Any]:
 
+    project = get_project_context()
+
     return {
+        "project": project.name,
+        "plane_uuid": project.plane_uuid,
+        "workspace": project.workspace,
         "tasks": get_tasks(),
     }
 
@@ -208,6 +223,7 @@ AGENT_HANDLERS: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
     "github": handle_github,
     "plane": handle_plane,
     "merge": handle_merge,
+    "graph": handle_graph,
 }
 
 
@@ -222,4 +238,10 @@ def run_agent_handler(
 
         raise ValueError(f"Unknown agent: {agent_id}")
 
-    return handler(payload)
+    enriched = dict(payload)
+
+    project = get_project_context()
+
+    enriched.setdefault("project_context", project.to_dict())
+
+    return handler(enriched)

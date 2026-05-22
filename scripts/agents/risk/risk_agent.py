@@ -17,12 +17,8 @@ from scripts.agents.risk.risk_rules import (
     compute_risk_level
 )
 
-from scripts.integrations.github.github_client import (
-    get_repo
-)
-
-from scripts.backend.config import (
-    GITHUB_REPO
+from scripts.backend.services.github_service import (
+    get_open_pull_requests,
 )
 
 
@@ -71,27 +67,7 @@ def _parse_deadline(deadline):
 
 def _fetch_open_pull_requests():
 
-    repo = get_repo(
-        GITHUB_REPO
-    )
-
-    pulls = repo.get_pulls(
-        state="open"
-    )
-
-    result = []
-
-    for pr in pulls:
-
-        result.append(
-            {
-                "title": pr.title,
-                "state": pr.state,
-                "created_at": pr.created_at
-            }
-        )
-
-    return result
+    return get_open_pull_requests()
 
 
 def _detect_overdue_tasks(tasks):

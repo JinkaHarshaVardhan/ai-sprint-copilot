@@ -14,6 +14,7 @@ CARD_FILES = {
     "github": "github_card.json",
     "plane": "plane_card.json",
     "merge": "merge_card.json",
+    "graph": "graph_card.json",
 }
 
 
@@ -51,19 +52,62 @@ class AgentRegistry:
 
     def list_cards(self) -> List[Dict[str, Any]]:
 
+        project_meta = self._project_metadata()
+
         return [
             {
                 "agentId": agent_id,
                 **card,
-                "status": "online",
+                **project_meta,
+                "status": self._agent_status(agent_id),
             }
             for agent_id, card in self._cards.items()
         ]
 
+    def _project_metadata(self) -> Dict[str, Any]:
+
+        try:
+
+            from scripts.backend.project_config.project_context import (
+                get_project_context,
+            )
+
+            ctx = get_project_context()
+
+            return {
+                "projectName": ctx.name,
+                "activeRepos": list(ctx.repos),
+                "planeUuid": ctx.plane_uuid,
+            }
+
+        except Exception:
+
+            return {
+                "projectName": "",
+                "activeRepos": [],
+                "planeUuid": "",
+            }
+
+    def _agent_status(self, agent_id: str) -> str:
+
+        meta = self._project_metadata()
+
+        if agent_id == "github":
+
+            return "online" if meta.get("activeRepos") else "idle"
+
+        if agent_id == "plane":
+
+            return "online" if meta.get("planeUuid") else "idle"
+
+        return "online"
+
     def supervisor_card(self) -> Dict[str, Any]:
 
+        meta = self._project_metadata()
+
         return {
-            "name": "AI Sprint Copilot A2A Edition",
+            "name": f"AI Sprint Copilot — {meta.get('projectName') or 'A2A Edition'}",
             "description": (
                 "Multi-agent sprint intelligence supervisor "
                 "with LangGraph orchestration and LangChain merge."
@@ -83,6 +127,9 @@ class AgentRegistry:
                     "tags": ["supervisor", "a2a"],
                 }
             ],
+            "projectName": meta.get("projectName"),
+            "activeRepos": meta.get("activeRepos"),
+            "planeUuid": meta.get("planeUuid"),
             "subAgents": list(self._cards.keys()),
             "agents": self.list_cards(),
             "defaultInputModes": ["text"],

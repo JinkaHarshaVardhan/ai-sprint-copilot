@@ -149,7 +149,11 @@ def test_a2a_single_agent_flow_router_to_summary(mock_summary):
 
     assert response["intent"] == INTENT_SUMMARY
 
-    assert response["a2a"]["flow"] == ["Router → Summary"]
+    assert "Graph → A2A" in response["a2a"]["flow"]
+
+    assert "Router → Summary" in response["a2a"]["flow"]
+
+    assert "graphrag" in response or "graph_context" in response
 
     statuses = {
         t["status"]

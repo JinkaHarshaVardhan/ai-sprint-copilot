@@ -25,7 +25,12 @@ from workflow.merge.response_builder import (
     build_merged_payload,
     format_agent_outputs_for_prompt,
 )
+from scripts.backend.project_config.project_context import get_project_context
 from scripts.integrations.llm.llm_client import is_ollama_available
+from workflow.langgraph.graphrag_integration import (
+    attach_graph_to_response,
+    inject_graph_context,
+)
 
 EXECUTABLE_AGENTS = {
     "summary",
@@ -51,6 +56,8 @@ def run_a2a_chat_graph(
     client = A2AClient()
 
     registry = get_agent_registry()
+
+    project = get_project_context()
 
     memory_manager = get_memory_manager()
 
@@ -98,11 +105,21 @@ def run_a2a_chat_graph(
         )
     )
 
+    graph_context = inject_graph_context(
+        resolved_message,
+        {
+            "message": resolved_message,
+            "mode": mode,
+        },
+    )
+
     payload_base = {
         "message": resolved_message,
         "mode": mode,
         "history_context": history_context,
         "original_message": message,
+        "project_context": project.to_dict(),
+        "graph_context": graph_context,
     }
 
     if len(intents) > 1:
@@ -176,12 +193,37 @@ def _run_single_agent_path(
 
     result["history"] = memory_manager.get_history()
 
-    return build_a2a_response_envelope(
+    graph_ctx = payload_base.get("graph_context", {})
+
+    result = attach_graph_to_response(result, graph_ctx)
+
+    return _finalize_envelope(
+        result,
+        stream,
+        tasks,
+        registry,
+        get_project_context(),
+    )
+
+
+def _finalize_envelope(
+    result,
+    stream,
+    tasks,
+    registry,
+    project,
+):
+
+    envelope = build_a2a_response_envelope(
         result,
         stream.observability(),
         [t.to_dict() for t in tasks.list_tasks()],
         format_agent_cards(registry.list_cards()),
     )
+
+    envelope["project"] = project.to_dict()
+
+    return envelope
 
 
 def _run_multi_agent_path(
@@ -256,11 +298,18 @@ def _run_multi_agent_path(
 
     merged["history"] = memory_manager.get_history()
 
-    return build_a2a_response_envelope(
+    graph_ctx = payload_base.get("graph_context", {})
+
+    merged = attach_graph_to_response(merged, graph_ctx)
+
+    project = get_project_context()
+
+    return _finalize_envelope(
         merged,
-        stream.observability(),
-        [t.to_dict() for t in tasks.list_tasks()],
-        format_agent_cards(registry.list_cards()),
+        stream,
+        tasks,
+        registry,
+        project,
     )
 
 

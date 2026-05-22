@@ -23,6 +23,16 @@ class EventType(str, Enum):
 
     FLOW_EDGE = "FlowEdge"
 
+    GRAPH_AGENT_CALLED = "GraphAgentCalled"
+
+    GRAPH_LOCAL = "LocalRetrieval"
+
+    GRAPH_GLOBAL = "GlobalRetrieval"
+
+    GRAPH_DRIFT = "DRIFTTraversal"
+
+    GRAPH_COMMUNITY_MERGE = "CommunityMerge"
+
 
 @dataclass
 class A2AEvent:
@@ -81,6 +91,14 @@ class A2AEvent:
         elif self.event_type == EventType.FLOW_EDGE:
 
             parts.append(self.message)
+
+        elif self.event_type.value.startswith("Graph"):
+
+            parts.append(self.event_type.value)
+
+            if self.message:
+
+                parts.append(self.message)
 
         else:
 
